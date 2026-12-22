@@ -17,10 +17,13 @@
 :root{
   color-scheme:dark;
   --ink:#fdf1e8; --soft:#dccbd6; --rose:#ffb8aa; --gold:#ffdfb4; --line:rgba(255,226,205,.26);
-  --hand:"Long Cang","STXingkai","Xingkai SC","KaiTi","Kaiti SC",cursive;
+  --hand:"Great Vibes","Long Cang","Snell Roundhand","Segoe Script","STXingkai","Xingkai SC","KaiTi","Kaiti SC",cursive;
   --serif:"Noto Serif SC","Songti SC","STZhongsong","Source Han Serif SC","Noto Serif CJK SC",serif;
   --sans:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
 }
+:root[data-tone="1"]{--gold:#ffd4d8;--rose:#ff9db4;--go:linear-gradient(96deg,#ffc4cb,#ff8fae)}
+:root[data-tone="2"]{--gold:#d4e6ff;--rose:#a9caff;--go:linear-gradient(96deg,#cfe4ff,#9dbcff)}
+:lang(en),.en{--serif:"Source Serif 4",Georgia,"Noto Serif","Noto Serif SC",serif}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
 body{background:#0a0b1c linear-gradient(#060919,#121230 50%,#3d2342 66%,#0c0d22 70%,#070817);color:var(--ink);
@@ -30,8 +33,15 @@ button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
 [hidden]{display:none!important}
 
+/* 树还在长的时候，先下一场雪 */
+body::before,body::after{content:"";position:fixed;z-index:-1;inset:-480px 0 0;background:radial-gradient(circle at 22% 30%,rgba(255,250,246,.62) 0 1.1px,transparent 1.9px),radial-gradient(circle at 71% 64%,rgba(255,250,246,.42) 0 1.5px,transparent 2.4px);background-size:160px 160px,240px 240px;animation:flurry 11s linear infinite}
+body::after{background-size:240px 240px,480px 480px;background-position:60px 90px,200px 40px;animation-duration:17s;opacity:.7}
+@keyframes flurry{to{transform:translateY(480px)}}
+body.lit::before,body.lit::after{display:none}
+
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.6s ease}
 #gl.on{opacity:1}
+#gl.hot{cursor:pointer}
 #gl.drag{cursor:grabbing}
 
 /* 开场 */
@@ -43,20 +53,31 @@ button{background:none;border:0;cursor:pointer}
   background:radial-gradient(circle at 50% 42%,rgba(255,206,150,.42),rgba(255,140,120,.12) 62%,rgba(255,140,120,.04));
   box-shadow:0 0 44px rgba(255,176,120,.38),inset 0 0 22px rgba(255,214,170,.22);animation:breathe 2.8s ease-in-out infinite;transition:transform .25s}
 #light:hover{transform:scale(1.07)}
-#light:disabled{animation:none;opacity:.55;cursor:default;box-shadow:none;font-size:14px;letter-spacing:.04em}
+:lang(en) #light{font-size:18px;letter-spacing:.02em;text-indent:0;white-space:nowrap}
+#light.wait{font-size:15px;letter-spacing:.04em;text-indent:.04em;animation-duration:1.1s}
 @keyframes breathe{50%{box-shadow:0 0 74px rgba(255,186,130,.62),inset 0 0 30px rgba(255,220,180,.4)}}
 .gone{opacity:0!important;transform:translateY(16px);pointer-events:none!important;visibility:hidden}
 #gate.gone{transition:opacity .9s,transform .9s,visibility 0s .9s}
 #gate.gone *{pointer-events:none}
+.prep{opacity:.004!important;visibility:visible!important;transition:none!important}
 
 /* 信 */
-#letter{position:fixed;left:max(6.5vw,24px);top:50%;width:min(25vw,360px);transform:translateY(-54%);pointer-events:none;
+#letter{position:fixed;left:max(6.5vw,24px);top:50%;width:max-content;max-width:min(26.5vw,410px);min-width:min(22vw,210px);transform:translateY(-54%);pointer-events:none;
   text-shadow:0 1px 18px rgba(8,8,26,.95),0 0 3px rgba(8,8,26,.7);transition:opacity 1.1s}
 #letter .to{font:400 clamp(30px,3.1vw,46px)/1.2 var(--hand);color:var(--gold)}
 #letter .txt{margin-top:.7em;font:400 clamp(17px,1.45vw,21px)/2 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
 #letter .from{margin-top:.9em;font:400 clamp(24px,2.2vw,32px)/1.2 var(--hand);color:var(--gold);text-align:right}
+#letter .to.en{font-size:clamp(38px,3.9vw,58px)}
+#letter .from.en{font-size:clamp(32px,2.9vw,42px)}
 #letter i{font-style:normal;opacity:0;filter:blur(5px);animation:ink 1.1s forwards}
+#letter .to,#letter .from,#dock button,#link{transition:color .9s}
 @keyframes ink{to{opacity:1;filter:none}}
+
+/* 礼物里的纸条 */
+#slip{position:fixed;left:0;top:0;max-width:min(460px,calc(100vw - 28px));padding:13px 18px 15px;border-radius:4px;background:#fbf0dd linear-gradient(170deg,#fff8ea,#f3e2c8);color:#5e1a29;
+  font:400 24px/1.4 var(--hand);text-align:center;text-wrap:balance;box-shadow:0 14px 40px rgba(5,4,20,.55),0 0 46px rgba(255,190,130,.28);opacity:0;pointer-events:none}
+#slip.en{font-size:30px;line-height:1.2;max-width:min(360px,calc(100vw - 28px));padding-inline:24px}
+#slip span{display:inline-block}
 
 /* 底部按钮 */
 #dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;transition:opacity .8s}
@@ -80,7 +101,7 @@ button{background:none;border:0;cursor:pointer}
 .sheet input,.sheet textarea{display:block;width:100%;margin-top:3px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:17px;line-height:1.6;resize:none;outline:0}
 .sheet input:focus,.sheet textarea:focus{border-color:var(--gold)}
 .sheet ::placeholder{color:rgba(220,203,214,.5)}
-.sheet .go{width:100%;min-height:48px;margin-top:18px;border-radius:24px;background:linear-gradient(96deg,#ffd2a0,#ff9f94);color:#3a1524;font-weight:600;font-size:16px;letter-spacing:.04em}
+.sheet .go{width:100%;min-height:48px;margin-top:18px;border-radius:24px;background:var(--go,linear-gradient(96deg,#ffd2a0,#ff9f94));color:#3a1524;font-weight:600;font-size:16px;letter-spacing:.04em}
 .sheet .go:hover{filter:brightness(1.07)}
 .sheet .x{position:absolute;right:10px;top:10px;width:44px;height:44px;font-size:24px;line-height:1;color:var(--soft)}
 .sheet .note{margin-top:12px;font-size:14px;line-height:1.6;color:var(--soft)}
@@ -95,60 +116,63 @@ button{background:none;border:0;cursor:pointer}
 #sorry{position:fixed;inset:0;display:grid;place-content:center;padding:32px;text-align:center;font:400 20px/1.9 var(--serif)}
 
 @media (max-width:860px){#dock button{width:56px}}
+@media (max-width:430px){#dock{gap:0}#dock button{width:calc((100vw - 10px)/7);font-size:12px;white-space:nowrap}:lang(en) #dock button{font-size:11px}}
 @media (max-aspect-ratio:5/4){
-  #letter{left:0;right:0;top:max(26px,env(safe-area-inset-top));width:auto;padding-inline:26px;transform:none;text-align:center}
+  #letter{left:0;right:0;top:max(26px,env(safe-area-inset-top));width:auto;max-width:none;padding-inline:26px;transform:none;text-align:center}
   #letter .to{font-size:32px}
   #letter .txt{margin-top:.25em;font-size:17px;line-height:1.75}
   #letter .from{margin-top:.2em;font-size:25px;text-align:center}
+  #letter .to.en{font-size:40px}#letter .from.en{font-size:33px}
   #letter.long .txt{font-size:15px;line-height:1.7}
 }
-@media (max-height:480px){#hint{left:max(6.5vw,24px);right:auto;bottom:22px;width:calc(43.5vw - 190px);padding:0;text-align:left}#gate{bottom:10px}#gate h1{white-space:normal;font-size:24px}#light{width:72px;height:72px;margin-top:10px;font-size:16px}#gate p{display:none}}
-@media (prefers-reduced-motion:reduce){#light{animation:none}#letter i{animation-duration:.01s;animation-delay:0s!important}}
+@media (max-height:480px){#hint{left:max(6.5vw,24px);right:auto;bottom:22px;width:calc(43.5vw - 214px);padding:0;text-align:left}#gate{bottom:10px}#gate h1{white-space:normal;font-size:24px}#light{width:72px;height:72px;margin-top:10px;font-size:16px}#gate p{display:none}}
 </style>
 </head>
 <body>
-<canvas id="gl" role="img" aria-label="雪夜的冰湖上，一棵挂满彩灯的圣诞树"></canvas>
+<canvas id="gl" role="img" data-en="A Christmas tree covered in lights, on a frozen lake on a snowy night" aria-label="雪夜的冰湖上，一棵挂满彩灯的圣诞树"></canvas>
 
 <section id="gate">
   <h1 id="ask">有一棵树，在等你点亮</h1>
-  <button id="light" type="button" disabled>落雪中</button>
-  <p>打开声音，会听见八音盒</p>
+  <button id="light" type="button" data-en="Light it">点亮</button>
+  <p data-en="Turn your sound on for the music box">打开声音，会听见八音盒</p>
 </section>
 
 <article id="letter" aria-live="polite"></article>
-<p id="hint" class="gone">拖动旋转，点夜空放烟花，按住树变成心</p>
+<p id="slip" role="status"></p>
+<p id="hint" class="gone"></p>
 
-<nav id="dock" class="gone" aria-label="互动">
-  <button type="button" id="bMorph"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.500 15.400 12 20 12 20z"/></svg><span>变成心</span></button>
-  <button type="button" id="bFire"><svg viewBox="0 0 24 24"><path d="M12 10V4M12 10l4.600-3.600M12 10l5.600 1.700M12 10 7.400 6.400M12 10l-5.600 1.700M12 10l2.800 5M12 10l-2.800 5M12 17v4"/></svg><span>放烟花</span></button>
-  <button type="button" id="bWish"><svg viewBox="0 0 24 24"><path d="M14 3.500l1.700 4 4.300.400-3.300 2.800 1 4.200L14 12.700l-3.700 2.200 1-4.200L8 7.900l4.300-.400zM8.500 14.500 4 19M12 17l-3 3"/></svg><span>许个愿</span></button>
-  <button type="button" id="bCard"><svg viewBox="0 0 24 24"><path d="M4 6.500h16v11.500H4zM4.300 7l7.700 6 7.700-6"/></svg><span>写贺卡</span></button>
-  <button type="button" id="bShot"><svg viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.400"/></svg><span>拍张照</span></button>
-  <button type="button" id="bMusic" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11.500"/><circle cx="6.600" cy="18" r="2.400"/><circle cx="16.600" cy="15.500" r="2.400"/></svg><span>八音盒</span></button>
+<nav id="dock" class="gone" data-en="Things to try" aria-label="互动">
+  <button type="button" id="bMorph"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.500 15.400 12 20 12 20z"/></svg><span data-en="Heart">变成心</span></button>
+  <button type="button" id="bTone"><svg viewBox="0 0 24 24"><path d="M9.300 17.500h5.400M10.300 20.500h3.400M12 3.500a5.800 5.800 0 0 0-3.700 10.300c.700.600 1 1.300 1 2.200h5.400c0-.900.300-1.600 1-2.200A5.800 5.800 0 0 0 12 3.500z"/></svg><span data-en="Colors">换灯色</span></button>
+  <button type="button" id="bFire"><svg viewBox="0 0 24 24"><path d="M12 10V4M12 10l4.600-3.600M12 10l5.600 1.700M12 10 7.400 6.400M12 10l-5.600 1.700M12 10l2.800 5M12 10l-2.800 5M12 17v4"/></svg><span data-en="Fireworks">放烟花</span></button>
+  <button type="button" id="bWish"><svg viewBox="0 0 24 24"><path d="M14 3.500l1.700 4 4.300.400-3.300 2.800 1 4.200L14 12.700l-3.700 2.200 1-4.200L8 7.900l4.300-.400zM8.500 14.500 4 19M12 17l-3 3"/></svg><span data-en="Wish">许个愿</span></button>
+  <button type="button" id="bCard"><svg viewBox="0 0 24 24"><path d="M4 6.500h16v11.500H4zM4.300 7l7.700 6 7.700-6"/></svg><span data-en="Card">写贺卡</span></button>
+  <button type="button" id="bShot"><svg viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.400"/></svg><span data-en="Photo">拍张照</span></button>
+  <button type="button" id="bMusic" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11.500"/><circle cx="6.600" cy="18" r="2.400"/><circle cx="16.600" cy="15.500" r="2.400"/></svg><span data-en="Music">八音盒</span></button>
 </nav>
 
 <form id="wish" class="sheet gone" autocomplete="off">
-  <h2>把一句话放进夜空</h2><button type="button" class="x" aria-label="关闭">×</button>
-  <label for="wText">它会变成星光，再飞到树顶的星星里</label>
-  <input id="wText" maxlength="24" placeholder="明年也一起看雪">
-  <button class="go">放上去</button>
+  <h2 data-en="Put a line in the night sky">把一句话放进夜空</h2><button type="button" class="x" data-en="Close" aria-label="关闭">×</button>
+  <label for="wText" data-en="It turns to starlight, then flies into the star on top">它会变成星光，再飞到树顶的星星里</label>
+  <input id="wText" maxlength="24" placeholder="明年也一起看雪" data-en="Snow again next year?">
+  <button class="go" data-en="Send it up">放上去</button>
 </form>
 
 <form id="card" class="sheet gone" autocomplete="off">
-  <h2>写给一个人</h2><button type="button" class="x" aria-label="关闭">×</button>
-  <label for="cTo">写给谁</label><input id="cTo" maxlength="16" placeholder="小雨">
-  <label for="cText">想说的话</label><textarea id="cText" rows="3" maxlength="120" placeholder="今年的雪下得很晚，还好你来得很早。"></textarea>
-  <label for="cFrom">落款</label><input id="cFrom" maxlength="16" placeholder="你的名字">
-  <button class="go">生成专属链接</button>
-  <div id="linkBox" hidden><label for="link">对方打开这个链接，看到的就是写给 TA 的树</label><input id="link" readonly><button type="button" class="go" id="bSend" hidden>发给 TA</button></div>
-  <p class="note" id="cNote">这些字只存在链接里，不会上传到任何地方。</p>
+  <h2 data-en="Write to someone">写给一个人</h2><button type="button" class="x" data-en="Close" aria-label="关闭">×</button>
+  <label for="cTo" data-en="To">写给谁</label><input id="cTo" maxlength="16" placeholder="小雨" data-en="Emma">
+  <label for="cText" data-en="Your message">想说的话</label><textarea id="cText" rows="3" maxlength="120" placeholder="今年的雪下得很晚，还好你来得很早。" data-en="The snow came late this year. I’m glad you came early."></textarea>
+  <label for="cFrom" data-en="From">落款</label><input id="cFrom" maxlength="16" placeholder="你的名字" data-en="Your name">
+  <button class="go" data-en="Make the link">生成专属链接</button>
+  <div id="linkBox" hidden><label for="link" data-en="Whoever opens this link sees the tree you wrote for them">对方打开这个链接，看到的就是写给 TA 的树</label><input id="link" readonly><button type="button" class="go" id="bSend" data-en="Send it" hidden>发给 TA</button></div>
+  <p class="note" id="cNote" data-en="These words live only inside the link. Nothing is uploaded.">这些字只存在链接里，不会上传到任何地方。</p>
 </form>
 
-<div id="shot" class="sheet gone" role="dialog" aria-label="照片">
-  <h2>这一刻</h2><button type="button" class="x" aria-label="关闭">×</button>
-  <img id="pic" alt="圣诞树的照片">
-  <p class="note">手机长按图片，电脑右键图片，就能保存</p>
-  <a class="go" id="save" download="圣诞树.jpg">下载照片</a>
+<div id="shot" class="sheet gone" role="dialog" data-en="Photo" aria-label="照片">
+  <h2 data-en="This moment">这一刻</h2><button type="button" class="x" data-en="Close" aria-label="关闭">×</button>
+  <img id="pic" alt="圣诞树的照片" data-en="Photo of the Christmas tree">
+  <p class="note" data-en="Press and hold the picture, or right-click it on a computer, to save it">手机长按图片，电脑右键图片，就能保存</p>
+  <a class="go" id="save" download="圣诞树.jpg" data-en="Download">下载照片</a>
 </div>
 
 <div id="ring"></div>
@@ -158,15 +182,30 @@ button{background:none;border:0;cursor:pointer}
 'use strict';
 {
 /* ═══════════════════════════════════════════════════════════
-   想把这棵树固定送给某个人，改这三行就行。
-   留空的话，就用页面里的“写贺卡”按钮生成专属链接。
+   想改成自己的，改这里就行。
+   要送给不同的人，不用改代码，用页面里的“写贺卡”按钮生成专属链接。
    ═══════════════════════════════════════════════════════════ */
 const CARD={
-  to:'',      // 写给谁，例如 '小雨'
-  text:'',    // 想说的话
-  from:''     // 落款
+  from:'Stewart',  // 你的名字，开场和落款会用到。留空就不署名
+  to:'',           // 固定送给一个人就写上名字，例如 '小雨'。留空是送给每个打开的人
+  text:''          // 想说的话。留空就用默认的那句
 };
-const DEFAULT={to:'圣诞快乐',text:'愿今晚的灯火里，\n有一盏是为你亮的。',from:''};
+/* 树下十三份礼物里的话。后面那句给用英文浏览器的人看 */
+const GIFTS=[
+  ['愿你想见的人，也正想见你。','May the person you miss be missing you too.'],
+  ['今年的遗憾，就留在雪里吧。','Leave this year’s regrets out in the snow.'],
+  ['愿你每次抬头，都有一盏灯亮着。','May there be a light on whenever you look up.'],
+  ['愿好运比下一场雪先到。','May good luck get here before the next snow.'],
+  ['吃得香，睡得沉，醒来有太阳。','Eat well, sleep deep, wake up to the sun.'],
+  ['愿你一直有人可以说晚安。','May there always be someone to say good night to.'],
+  ['愿明年的你，会谢谢今年的自己。','May next year’s you be glad of this year’s.'],
+  ['该勇敢的时候勇敢，其余的时候幸运。','Be brave when it counts, and lucky the rest of the time.'],
+  ['这盒是空的。拥抱太大，装不下。','This one is empty. The hug was too big to wrap.'],
+  ['愿你推开家门，屋里是暖的。','May every door you come home to be warm inside.'],
+  ['愿你等的那条消息，今晚就来。','May the message you’re waiting for come tonight.'],
+  ['有人绕了远路，只为陪你多走一段。','Someone took the long way, just to walk with you.'],
+  ['愿你冬天有热汤，夏天有晚风。','Hot soup in winter, a cool breeze in summer.']
+];
 
 /* ═════════ 小工具 ═════════ */
 const $=s=>document.querySelector(s);
@@ -179,34 +218,51 @@ const rr=(a,b)=>a+(b-a)*rnd(),pick=a=>a[floor(rnd()*a.length)];
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const len=a=>hypot(a[0],a[1],a[2]),norm=a=>mul(a,1/(len(a)||1));
+/* 系统里关了动画效果的人（不少 Windows 电脑为了省资源会关）：镜头动得更小更慢，灯闪得更轻，内容一样不少 */
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const phone=matchMedia('(pointer:coarse)').matches&&min(screen.width,screen.height)<900;
 const Q=phone?{needles:56000,snow:1500,dust:3600,refl:.4,sphere:[18,12],rays:120,pixels:1.7e6}
              :{needles:135000,snow:3600,dust:7000,refl:.5,sphere:[30,20],rays:210,pixels:3.8e6};
 
+/* ═════════ 贺卡和语言 ═════════ */
+const dec=s=>{try{const [to,text,from,tone]=new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))).split('\u0001');return{to:(to||'').slice(0,16),text:(text||'').slice(0,120),from:(from||'').slice(0,16),tone:clamp(+tone|0,0,2)}}catch{return null}};
+const GOT=(m=>m&&dec(m[1]))(location.hash.match(/^#c=([\w-]+)/));   /* 打开的是一张贺卡吗 */
+/* 常用语言里没有中文，贺卡也不是用中文写的，才显示英文 */
+const EN=!(navigator.languages||['zh']).some(l=>/^zh/i.test(l))&&!/[\u3400-\u9fff]/.test(GOT?GOT.to+GOT.text+GOT.from:''),tx=(z,e)=>EN?e:z;
+const DEFAULT={to:tx('圣诞快乐','Merry Christmas'),text:tx('愿今晚的灯火里，\n有一盏是为你亮的。','Of all the lights out tonight,\none is lit for you.')};
+if(EN){document.documentElement.lang='en';document.title='A Christmas tree, lit for you';for(const e of document.querySelectorAll('[data-en]')){const v=e.dataset.en,k=['placeholder','alt','aria-label'].find(k=>e.hasAttribute(k));if(k)e.setAttribute(k,v);else e.textContent=v}}
+
 /* ═════════ WebGL2 ═════════ */
-const cv=$('#gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
-if(!gl){$('#gate').remove();const p=document.createElement('p');p.id='sorry';p.textContent='这台设备的浏览器画不出这棵树。换 Chrome、Edge 或新版 Safari 打开，它就在那里。';document.body.append(p);throw new Error('no webgl2')}
-const hdr=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
-const FMT=hdr?[gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT]:[gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE];
-const SAMPLES=min(4,(gl.getInternalformatParameter(gl.RENDERBUFFER,FMT[0],gl.SAMPLES)||[0])[0]||0);
-const parallel=gl.getExtension('KHR_parallel_shader_compile');
+const cv=$('#gl');let gl,FMT,SAMPLES,parallel;
+function openGL(){
+  gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
+  if(!gl){$('#gate').remove();const p=document.createElement('p');p.id='sorry';p.textContent=tx('这台设备的浏览器画不出这棵树。换 Chrome、Edge 或新版 Safari 打开，它就在那里。','This browser can’t draw the tree. Open the page in Chrome, Edge or a recent Safari and it will be there.');document.body.append(p);throw new Error('no webgl2')}
+  const hdr=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
+  FMT=hdr?[gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT]:[gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE];
+  SAMPLES=min(4,(gl.getInternalformatParameter(gl.RENDERBUFFER,FMT[0],gl.SAMPLES)||[0])[0]||0);
+  parallel=gl.getExtension('KHR_parallel_shader_compile');
+}
+/* 让出一小会儿，页面在准备的时候也不会卡住 */
+const breath=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0)});
 const progs=[];
-function program(name,vs,fs){
-  const id=gl.createProgram(),sh=[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].map(([t,src])=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(id,s);return s});
-  gl.linkProgram(id);const p={name,id,sh,u:{}};progs.push(p);return p;
+/* 这里只记下源码。等字和按钮都显示出来了，再交给显卡编译，大的先编 */
+function program(name,vs,fs){const p={name,src:[vs,fs],u:{}};progs.push(p);return p}
+async function compileAll(){
+  const size=p=>p.src[0].length+p.src[1].length;progs.sort((a,b)=>size(b)-size(a));
+  for(const p of progs){p.id=gl.createProgram();p.sh=p.src.map((src,i)=>{const s=gl.createShader(i?gl.FRAGMENT_SHADER:gl.VERTEX_SHADER);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(p.id,s);return s});gl.linkProgram(p.id);await breath()}
 }
 async function linkAll(){
   if(parallel)while(progs.some(p=>!gl.getProgramParameter(p.id,parallel.COMPLETION_STATUS_KHR)))await new Promise(r=>setTimeout(r,25));
   for(const p of progs){
+    if(!parallel)await breath();
     if(!gl.getProgramParameter(p.id,gl.LINK_STATUS))throw new Error(p.name+'\n'+p.sh.map(s=>gl.getShaderInfoLog(s)).join('\n')+gl.getProgramInfoLog(p.id));
     for(let i=gl.getProgramParameter(p.id,gl.ACTIVE_UNIFORMS);i--;){const a=gl.getActiveUniform(p.id,i);p.u[a.name.replace('[0]','')]=[gl.getUniformLocation(p.id,a.name),a.type]}
   }
 }
 function set(p,o){
   for(const k in o){const u=p.u[k];if(!u)continue;const [l,t]=u,v=o[k];
-    if(t===gl.FLOAT)gl.uniform1f(l,v);else if(t===gl.FLOAT_VEC2)gl.uniform2fv(l,v);else if(t===gl.FLOAT_VEC3)gl.uniform3fv(l,v);
-    else if(t===gl.FLOAT_VEC4)gl.uniform4fv(l,v);else if(t===gl.FLOAT_MAT4)gl.uniformMatrix4fv(l,false,v);else gl.uniform1i(l,v)}
+    if(t===gl.FLOAT)v.length?gl.uniform1fv(l,v):gl.uniform1f(l,v);else if(t===gl.FLOAT_VEC2)gl.uniform2fv(l,v);else if(t===gl.FLOAT_VEC3)gl.uniform3fv(l,v);
+    else if(t===gl.FLOAT_VEC4)gl.uniform4fv(l,v);else if(t===gl.FLOAT_MAT3)gl.uniformMatrix3fv(l,false,v);else if(t===gl.FLOAT_MAT4)gl.uniformMatrix4fv(l,false,v);else gl.uniform1i(l,v)}
 }
 const use=(p,...o)=>{gl.useProgram(p.id);for(const x of o)set(p,x)};
 function mesh(bufs,index){
@@ -240,22 +296,26 @@ precision highp float;precision highp int;precision highp sampler2D;
 #define sat(x) clamp(x,0.,1.)
 const vec2 DUSK=vec2(-.35,-.937);
 const vec3 MOON=vec3(.620,.421,-.661);
-uniform float uT,uHead;
+uniform float uT,uHead,uEq[14];uniform sampler2D uNz;uniform mat3 uTone;
 uint mx(uint h){h^=h>>16u;h*=0x7feb352du;h^=h>>15u;h*=0x846ca68bu;h^=h>>16u;return h;}
 float u2f(uint h){return float(h>>8u)*(1./16777216.);}
 vec3 h3(uint a){uint x=mx(a+0x9e3779b9u),y=mx(x+0x7f4a7c15u),z=mx(y+0x94d049bbu);return vec3(u2f(x),u2f(y),u2f(z));}
 float h21(vec2 p){ivec2 i=ivec2(floor(p));return u2f(mx(uint(i.x)+mx(uint(i.y)+0x51ed27u)));}
 vec3 h33(vec3 p){ivec3 i=ivec3(floor(p));return h3(mx(uint(i.x)+mx(uint(i.y)+mx(uint(i.z)+77u))));}
-float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+/* 随机图：每个像素存着自己和右、上、右上三个邻居的随机数，取一次就够插值 */
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 g=texelFetch(uNz,ivec2(i)&255,0);return mix(mix(g.x,g.y,f.x),mix(g.z,g.w,f.x),f.y);}
+float hs(vec2 p){return texelFetch(uNz,ivec2(floor(p))&255,0).x;}
 float fbm(vec2 p){float a=.5,v=0.;for(int i=0;i<4;i++){v+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v/.9375;}
 mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
 /* 第 o 个（0 在树底，1 在树顶）亮了没有：刚亮起的瞬间最亮 */
 float lit(float o){float d=uHead-o;return d<0.?0.:smoothstep(0.,.02,d)*(1.+3.2*exp(-d*16.));}
 float twinkle(float ph){return .76+.24*sin(uT*(1.1+ph*2.4)+ph*97.);}
 float crown(float y){float f=sat((y-1.55)/7.05);return mix(3.30,.36,pow(f,.84));}
+/* 八音盒响到哪个音，那个高度的灯就亮一下 */
+float eq(float y){float q=clamp(y*1.3,0.,12.9);int i=int(q);return mix(uEq[i],uEq[i+1],q-float(i));}
 `;
 
-/* 粒子的几种队形：0 树，1 心，2 星河 */
+/* 粒子的几种队形：0 树，1 心，2 星河，3 雪花 */
 const MORPH=`
 uniform sampler2D uHT;uniform int uFrom,uTo;uniform float uP,uBeat,uFace,uGal;
 vec3 sway(vec3 p){float r=length(p.xz),k=.0032*r*r,a=uT*.85+p.y*.55;
@@ -268,7 +328,10 @@ vec3 galaxyP(vec3 h,float g){
   float a=floor(h.y*3.)*TAU/3.+r*.52+j*j*j*15./(1.+r*.22)-uT*.40/(.7+r*.24);
   float y=(h.z+g-1.)*(.14+1.25*exp(-r*.7));
   vec3 p=vec3(cos(a)*r,y,sin(a)*r);p.yz=rot(.30)*p.yz;p.xy=rot(-.13)*p.xy;return p*uGal+vec3(0,5.05,0);}
-vec3 shape(int s,vec3 tree,uint i,vec3 h){return s==0?tree:s==1?heartP(i,h):galaxyP(h,h3(i*3u+11u).x);}
+vec3 flakeP(uint i,vec3 h){
+  uint j=i%131072u;vec3 p=texelFetch(uHT,ivec2(int(j&511u),256+int(j>>9u)),0).xyz;
+  p.xy=rot(uT*.09)*p.xy;p+=(h-.5)*.02;p.xz=rot(uFace)*p.xz;return p+vec3(0,5.25,0);}
+vec3 shape(int s,vec3 tree,uint i,vec3 h){return s==0?tree:s==1?heartP(i,h):s==2?galaxyP(h,h3(i*3u+11u).x):flakeP(i,h);}
 /* k：0 是原来的样子，1 是光点；fl：飞行途中的程度 */
 vec3 morph(vec3 tree,uint i,out float k,out float fl,out vec3 h){
   h=h3(i*5u+1u);
@@ -290,6 +353,7 @@ vec3 sparkCol(int s,vec3 p,vec3 h){
     vec3 c=mix(vec3(.62,.008,.055),vec3(1.,.070,.150),h.z);c=h.z>.90?vec3(1.,.52,.26):c;
     return c*(.10+1.55*df)+vec3(1.,.22,.24)*rim*.42+mix(vec3(1.,.30,.32),vec3(1.,.72,.50),h.x)*tw*tw*tw*step(.66,h.y)*2.2;}
   if(s==2){float r=length(p.xz)/8.;vec3 c=mix(vec3(1.,.66,.38),mix(vec3(.95,.30,.46),vec3(.26,.46,1.),smoothstep(.25,.75,h.z)),smoothstep(.04,.55,r));return c*(.30+1.5*tw*tw*tw)*mix(1.5,.75,sat(r))*step(.25,h.x+h.y*.6);}
+  if(s==3){float r=length(p-vec3(0,5.25,0))*.235;vec3 c=mix(vec3(.16,.36,.95),vec3(.62,.82,1.),h.z*h.z);return c*(.34+.75*exp(-r*2.6))+vec3(.85,.94,1.)*tw*tw*tw*step(.62,h.y)*2.4;}
   return vec3(1.,.62,.30)*(.3+tw);}
 `;
 
@@ -398,7 +462,7 @@ pano:program('pano',LIB+FULL,LIB+PANO),
 /* 松针 */
 needle:program('needle',LIB+MORPH+`
 layout(location=0) in vec2 aQ;layout(location=1) in vec3 aPos;layout(location=2) in vec3 aDir;layout(location=3) in vec4 aLit;layout(location=4) in vec4 aM;
-uniform mat4 uVP;uniform vec3 uCam,uRt,uUp,uFlash;uniform float uPx,uWide,uStar,uDim,uAsp;uniform vec3 uPtr;
+uniform mat4 uVP;uniform vec3 uCam,uRt,uUp,uFlash,uLfA,uLfB;uniform float uPx,uWide,uStar,uDim,uAsp;uniform vec3 uPtr;
 out vec3 vC;out vec2 vQ;flat out float vK;
 void main(){
   uint i=uint(gl_InstanceID);float k,fl;vec3 h;
@@ -406,7 +470,7 @@ void main(){
   float px=dist/uPx;
   vec3 sd=normalize(cross(D,to)+vec3(1e-5));
   vec3 pN=b+aDir*aQ.y+sd*aQ.x*max(uWide*(1.-.72*aQ.y),.5*px);
-  vec3 s=k>0.?mix(mix(sparkCol(uFrom,b,h),sparkCol(uTo,b,h),uFrom==uTo?1.:uP),vec3(1.,.60,.30)*(.35+1.2*h.y),fl*.75):vec3(0);
+  vec3 s=k>0.?mix(mix(sparkCol(uFrom,b,h),sparkCol(uTo,b,h),uFrom==uTo?1.:uP),uTone*vec3(1.,.60,.30)*(.35+1.2*h.y),fl*.75):vec3(0);
   vec3 pS=b+(uRt*aQ.x+uUp*(aQ.y*2.-1.))*max(.0135*(.45+h.x),.80*px)*smoothstep(.12,.42,max(s.r,max(s.g,s.b)));
   vec4 c4=uVP*vec4(mix(pN,pS,k),1.);gl_Position=c4;
   vQ=vec2(aQ.x,aQ.y*2.-1.);vK=k;
@@ -418,11 +482,11 @@ void main(){
     am+=vec3(.34,.105,.120)*pow(sat(dot(N,vec3(DUSK.x,.1,DUSK.y))),1.4)*.55;
     am+=vec3(.24,.33,.60)*pow(sat(dot(N,MOON)),1.3)*.60;
     am*=mix(.10,1.,aM.z*aM.z);
-    vec3 lo=aLit.rgb*aLit.rgb*lit(aM.x)*twinkle(aLit.a)*8.5;
-    vec3 tp=vec3(0,9.55,0)-aPos;lo+=vec3(1.,.66,.34)*uStar*2.2/(1.+dot(tp,tp)*1.1);
-    vec2 pd=(c4.xy/c4.w-uPtr.xy)*vec2(uAsp,1.);lo+=vec3(1.,.58,.36)*uPtr.z*exp(-dot(pd,pd)*42.)*.9;
+    vec3 lo=max(uTone*(aLit.rgb*aLit.rgb),0.)*lit(aM.x)*twinkle(aLit.a)*8.5*(1.+2.4*eq(aPos.y));
+    vec3 tp=vec3(0,9.55,0)-aPos;lo+=uTone*vec3(1.,.66,.34)*uStar*2.2/(1.+dot(tp,tp)*1.1);
+    vec2 pd=(c4.xy/c4.w-uPtr.xy)*vec2(uAsp,1.);lo+=uTone*vec3(1.,.58,.36)*uPtr.z*exp(-dot(pd,pd)*42.)*.9;
     lo+=uFlash*(.3+.7*sat(N.y+.3));
-    vec3 al=mix(vec3(.018,.062,.040),vec3(.062,.165,.088),aQ.y);
+    vec3 al=mix(uLfA,uLfB,aQ.y);
     al=mix(al,al*vec3(.62,.98,1.55),aM.w);
     al=mix(al,vec3(.62,.70,.82),aM.y*smoothstep(-.3,.6,aQ.y));
     col=al*(am*2.5+lo);
@@ -437,11 +501,11 @@ uniform mat4 uVP;uniform float uSolid;out vec3 vP,vN;out float vK;
 void main(){vec3 p=aP;p.xz*=uSolid;p.y=mix(p.y*.02,p.y,smoothstep(0.,.5,uSolid));vP=p;vN=aN;vK=aK;gl_Position=uVP*vec4(p,1.);}`,LIB+`
 in vec3 vP,vN;in float vK;out vec4 o;uniform float uGlow;
 void main(){vec3 N=normalize(vN);float b=vn(vec2(atan(vP.z,vP.x)*7.,vP.y*3.));
-  vec3 c=vK>.5?vec3(.0022,.0062,.0052):mix(vec3(.030,.017,.012),vec3(.085,.050,.034),b)*(vec3(.05,.055,.11)+vec3(1.,.5,.2)*uGlow*.35);o=vec4(c,1.);}`),
+  vec3 c=vK>.5?vec3(.0022,.0062,.0052):mix(vec3(.030,.017,.012),vec3(.085,.050,.034),b)*(vec3(.05,.055,.11)+uTone*vec3(1.,.5,.2)*uGlow*.35);o=vec4(c,1.);}`),
 /* 彩球 */
 ball:program('ball',LIB+`
-layout(location=0) in vec3 aG;layout(location=1) in vec4 aP;layout(location=2) in vec4 aC;layout(location=3) in vec4 aD;layout(location=4) in vec2 aS;
-uniform mat4 uVP;uniform float uPop,uK,uOrb;out vec3 vP,vN,vL;flat out vec4 vC,vD;flat out vec3 vO;out float vCap;
+layout(location=0) in vec3 aG;layout(location=1) in vec4 aP;layout(location=2) in vec4 aC;layout(location=3) in vec4 aD;layout(location=4) in vec2 aS;layout(location=5) in vec3 aC1;layout(location=6) in vec3 aC2;
+uniform mat4 uVP;uniform vec3 uMix;uniform float uPop,uK,uOrb;out vec3 vP,vN,vL;flat out vec4 vC,vD;flat out vec3 vO;out float vCap;
 vec2 prof(float v,float s){float a=PI*v,r=sin(a),y=-cos(a);
   if(s<.5)return vec2(r,y);
   if(s<1.5)return vec2(r*mix(.40,1.,smoothstep(0.,.75,v)),y<0.?y*1.8:y);
@@ -460,18 +524,18 @@ void main(){
   if(uK>0.){vec3 g=h3(uint(aD.y*9999.)+3u);float R=mix(4.3,7.4,g.x),a=g.y*TAU+uOrb*(1.6-g.x);
     vec3 q=vec3(cos(a)*R,(g.z-.5)*1.1,sin(a)*R);q.yz=rot(.26)*q.yz;q.y+=5.2;
     float f=sat(uK*1.5-g.z*.5);f=f*f*(3.-2.*f);h=mix(h,q,f);h.xz=rot(4.*f*(1.-f)*1.3)*h.xz;}
-  vP=h+l*s;vN=n;vC=aC;vD=aD;vO=normalize(vec3(aP.x,.15,aP.z));gl_Position=uVP*vec4(vP,1.);}`,LIB+`
+  vP=h+l*s;vN=n;vC=vec4(aC.rgb*uMix.x+aC1*uMix.y+aC2*uMix.z,aC.a);vD=aD;vO=normalize(vec3(aP.x,.15,aP.z));gl_Position=uVP*vec4(vP,1.);}`,LIB+`
 in vec3 vP,vN,vL;flat in vec4 vC,vD;flat in vec3 vO;in float vCap;out vec4 o;uniform vec3 uCam,uFlash,uRt,uUp;uniform float uGlow,uStar,uDim,uK;
 vec3 env(vec3 r,float ro){
   vec3 s=mix(vec3(.11,.085,.20),vec3(.012,.020,.072),smoothstep(0.,.65,r.y));
   s+=vec3(.75,.24,.25)*exp(-abs(r.y)*6.)*pow(.5+.5*dot(normalize(r.xz+1e-4),DUSK),3.);
   s+=vec3(1.5,1.7,2.2)*smoothstep(mix(.985,.7,ro),1.,dot(r,MOON))*mix(1.6,.25,ro);
-  vec3 g=vec3(.020,.024,.055)+vec3(1.,.50,.21)*uGlow*.75*smoothstep(-.45,-.95,r.y);
+  vec3 g=vec3(.020,.024,.055)+uTone*vec3(1.,.50,.21)*uGlow*.75*smoothstep(-.45,-.95,r.y);
   vec3 c=mix(g,s,smoothstep(-.10,.10,r.y));
-  float in_=smoothstep(.05,-.55,dot(r,vO))*(1.-uK);c=mix(c,vec3(.010,.024,.018)+vec3(.16,.075,.03)*uGlow,in_);
+  float in_=smoothstep(.05,-.55,dot(r,vO))*(1.-uK);c=mix(c,vec3(.010,.024,.018)+uTone*vec3(.16,.075,.03)*uGlow,in_);
   /* 彩灯在球面上的小倒影 */
   for(int i=0;i<2;i++){float n=i==0?4.2:7.3;vec3 q=r*n+vD.y*50.+float(i)*9.,t=h33(q);float d=length(fract(q)-.5-(t-.5)*.5);
-    float w=smoothstep(mix(.13,.5,ro),mix(.02,0.,ro),d)*step(.46,t.x);c+=mix(vec3(1.,.58,.24),vec3(1.,.34,.30),step(.8,t.y))*w*uGlow*mix(4.2,.30,ro)*(.6+.4*sin(uT*(1.+t.z*2.)+t.y*50.));}
+    float w=smoothstep(mix(.13,.5,ro),mix(.02,0.,ro),d)*step(.46,t.x);c+=uTone*mix(vec3(1.,.58,.24),vec3(1.,.34,.30),step(.8,t.y))*w*uGlow*mix(4.2,.30,ro)*(.6+.4*sin(uT*(1.+t.z*2.)+t.y*50.));}
   /* 左上方一扇柔光窗，玻璃球就有了玻璃的样子 */
   vec3 q=vec3(dot(r,uRt),dot(r,uUp),dot(r,cross(uRt,uUp)));vec2 u=(q.xy-vec2(-.50,.56))*mat2(.85,.52,-.52,.85);
   float b=max(abs(u.x)-.13,abs(u.y)-.085);c+=vec3(1.,.90,.80)*smoothstep(mix(.035,.42,ro),mix(-.015,-.1,ro),b)*step(0.,q.z)*mix(2.6,.55,ro)*(.25+.75*uGlow);
@@ -483,7 +547,7 @@ void main(){
   else if(vD.w>.5){float y=vL.y+.04*sin(atan(vL.z,vL.x)*10.);float t=smoothstep(.045,.025,abs(abs(y)-.24))+smoothstep(.02,.008,abs(abs(y)-.33))+smoothstep(.10,.08,length(vec2(fract(atan(vL.z,vL.x)/TAU*12.)-.5,y*3.2))*.55);t=sat(t);b=mix(b,vec3(1.,.78,.46),t);ro=mix(ro,.25,t);}
   if(kd>2.5&&vCap<.5){vec3 g=h33(vL*26.);float s=pow(sat(.5+.5*sin(g.x*90.+dot(V,g*60.-30.)*2.)),18.);b=mix(b,b*1.4+.1,g.y);ro=.55;b+=s*2.2*(.25+uGlow);}
   vec3 F=b+(1.-b)*pow(1.-nv,5.)*.85;
-  vec3 am=mix(vec3(.016,.018,.045),vec3(.055,.070,.165),N.y*.5+.5)+vec3(1.,.56,.28)*uGlow*(.20+.55*pow(sat(-N.y*.6+.4),2.)+.25*sat(-dot(N,vO)));
+  vec3 am=mix(vec3(.016,.018,.045),vec3(.055,.070,.165),N.y*.5+.5)+uTone*vec3(1.,.56,.28)*uGlow*(.20+.55*pow(sat(-N.y*.6+.4),2.)+.25*sat(-dot(N,vO)));
   vec3 c=env(R,ro)*F*mix(1.5,.9,ro)+b*am*mix(.30,1.1,ro);
   c+=b*uFlash*.55;
   if(kd>1.5&&kd<2.5&&vCap<.5)c+=b*vec3(1.,.8,.7)*uGlow*(.30+.9*pow(nv,2.2))*(.85+.15*sin(uT*1.3+vD.y*60.));
@@ -496,12 +560,12 @@ void main(){
   uint i=uint(gl_InstanceID)*97u+31u;float k,fl;vec3 h;vec3 b=morph(aP+sway(aP),i,k,fl,h);
   float on=mix(lit(aD.x),1.,k)*mix(twinkle(aD.y),.6+.4*sin(uT*5.+aD.y*40.),uHold*.8);
   vec4 c=uVP*vec4(b,1.);vec2 pd=(c.xy/c.w-uPtr.xy)*vec2(uAsp,1.);float near=uPtr.z*exp(-dot(pd,pd)*55.);
-  on*=1.+1.6*near;float s=aD.z*(1.+.35*near)*mix(1.,.7,k);
+  float e=eq(b.y);on*=1.+1.6*near+2.8*e;float s=aD.z*(1.+.35*near+.45*e)*mix(1.,.7,k);vec3 c0=max(uTone*aC,0.);
   vec3 p=b+(uRt*aQ.x+uUp*aQ.y)*s+normalize(uCam-b)*.10;
-  gl_Position=on<=0.?vec4(2.,2.,2.,1.):uVP*vec4(p,1.);vQ=aQ;vC=mix(aC,uTo==1||uFrom==1?vec3(1.,.42,.36):aC,k*.7)*on*mix(1.,.16,uDim);vG=vec2(aD.w,aD.y);}`,LIB+`
+  gl_Position=on<=0.?vec4(2.,2.,2.,1.):uVP*vec4(p,1.);vQ=aQ;vC=mix(c0,uTo==1||uFrom==1?vec3(1.,.42,.36):uTo==3||uFrom==3?vec3(.50,.74,1.):c0,k*.7)*on*mix(1.,.16,uDim);vG=vec2(aD.w,aD.y);}`,LIB+`
 in vec2 vQ;in vec3 vC;flat in vec2 vG;out vec4 o;
 void main(){float d=length(vQ);if(d>1.)discard;
-  float f=exp(-d*d*230.)*6.+exp(-d*d*40.)*.40+exp(-d*7.5)*.12;vec3 c=vC*f+vec3(1.,.86,.66)*exp(-d*d*700.)*dot(vC,vec3(.4))*9.;
+  float f=exp(-d*d*230.)*6.+exp(-d*d*40.)*.40+exp(-d*7.5)*.12;vec3 c=vC*f+uTone*vec3(1.,.86,.66)*exp(-d*d*700.)*dot(vC,vec3(.4))*9.;
   if(vG.x>.5){vec2 q=rot(vG.y*3.)*vQ;float a=sin(uT*(.7+vG.y)+vG.y*40.);a=max(a,0.);a*=a;
     float s=exp(-abs(q.x)*62.-abs(q.y)*5.)+exp(-abs(q.y)*62.-abs(q.x)*5.);c+=vC*s*a*3.;}
   o=vec4(c*(1.-smoothstep(.72,1.,d)),0.);}`),
@@ -521,7 +585,7 @@ void main(){
   float tw=pow(.5+.5*sin(uT*(1.5+4.*h.y)+h.z*80.),5.);
   float s=mix(.020,.062,g.x*g.x*g.x),fade=mix(smoothstep(0.,.05,u)*smoothstep(1.,.95,u),1.,uK);
   vec4 c=uVP*vec4(p,1.);gl_Position=c;float z=s*uPx/c.w*2.6;gl_PointSize=clamp(z,1.5,60.);
-  vC=mix(vec3(1.,.50,.14),vec3(1.,.30,.24),step(.76,n.z))*(.20+3.0*tw)*on*fade*min(1.,z*z/2.25)*mix(1.,.10,uDim);
+  vC=uTone*mix(vec3(1.,.50,.14),vec3(1.,.30,.24),step(.76,n.z))*(.20+3.0*tw)*on*fade*min(1.,z*z/2.25)*mix(1.,.10,uDim);
 }`,SPRITE_FS),
 /* 雪 */
 snow:program('snow',LIB+`
@@ -533,7 +597,7 @@ void main(){
   vec4 c=uVP*vec4(p,1.);gl_Position=c;float d=c.w,s=mix(.020,.050,g.y*g.y)*uPx/max(d,.1)*2.;
   float bok=smoothstep(7.,1.6,d);s*=1.+bok*1.7;gl_PointSize=clamp(s,1.4,130.);
   float r=length(vec2(length(p.xz),(p.y-4.5)*.7));
-  vec3 L=vec3(.17,.20,.32)+vec3(1.,.52,.22)*uGlow*1.35*exp(-r*.34);
+  vec3 L=vec3(.17,.20,.32)+uTone*vec3(1.,.52,.22)*uGlow*1.35*exp(-r*.34);
   float a=mix(.95,.10,bok)*smoothstep(.5,1.5,d)*min(1.,s*s/2.)*smoothstep(0.,.5,p.y);
   vC=vec4(L*a,bok);}
 `,LIB+`in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float d=length(q);if(d>1.)discard;
@@ -543,8 +607,8 @@ ground:program('ground',LIB+`layout(location=0) in vec3 aP;uniform mat4 uVP;out 
 in vec3 vW;out vec4 o;uniform vec3 uCam,uFlash;uniform vec2 uRes;uniform sampler2D uRefl,uMap;uniform float uGlow,uCandle,uStar,uDim,uGift;uniform vec4 uR0,uR1,uR2;
 float hgt(vec2 p){p=mat2(.8,.6,-.6,.8)*p;p+=vec2(vn(p*.7+9.),vn(p*.7+31.))*.8;return vn(p*.55)*.34+vn(mat2(.6,.8,-.8,.6)*p*1.5+4.)*.10+vn(p*3.7)*.018;}
 /* 冰裂纹：离最近一条裂缝有多远 */
-float crack(vec2 p){vec2 i=floor(p),f=p-i;float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),r=g+vec2(h21(i+g),h21(i+g+57.))-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
-vec3 ring(vec4 q,vec2 p){float a=uT-q.z;if(a<0.||a>4.)return vec3(0);float d=length(p-q.xy)-a*q.w,w=.10+a*.16,i=min(d,0.);if(d>w*4.)return vec3(0);return mix(vec3(1.,.36,.28),vec3(1.,.72,.40),exp(i*2.))*(exp(-d*d/(w*w))+(d<0.?.16*exp(i*1.4):0.))*exp(-a*1.25);}
+float crack(vec2 p){vec2 i=floor(p),f=p-i;float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),r=g+vec2(hs(i+g),hs(i+g+57.))-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+vec3 ring(vec4 q,vec2 p){float a=uT-q.z;if(a<0.||a>4.)return vec3(0);float d=length(p-q.xy)-a*q.w,w=.10+a*.16,i=min(d,0.);if(d>w*4.)return vec3(0);return uTone*mix(vec3(1.,.36,.28),vec3(1.,.72,.40),exp(i*2.))*(exp(-d*d/(w*w))+(d<0.?.16*exp(i*1.4):0.))*exp(-a*1.25);}
 void main(){
   vec3 v=uCam-vW;float D=length(v);v/=D;vec2 p=vW.xz;float r=length(p);
   float n1=fbm(p*.42+2.7),n2=fbm(p*.13+11.);
@@ -561,8 +625,8 @@ void main(){
     L+=vec3(.34,.105,.115)*pow(sat(dot(N,normalize(vec3(DUSK.x,.35,DUSK.y)))),2.)*.55;
     L+=vec3(.22,.31,.56)*sat(dot(N,MOON))*.42;
     vec3 t=vec3(0,2.7,0)-vW;float q=dot(t,t);
-    L+=vec3(1.,.47,.19)*uGlow*3.1*sat(dot(N,t)/sqrt(q)*.65+.35)/(1.+q*.24);
-    L+=vec3(1.,.70,.36)*uStar*.10*exp(-r*.10);
+    L+=uTone*vec3(1.,.47,.19)*uGlow*3.1*sat(dot(N,t)/sqrt(q)*.65+.35)/(1.+q*.24);
+    L+=uTone*vec3(1.,.70,.36)*uStar*.10*exp(-r*.10);
     L+=cand*1.15+uFlash*.75+rings*.9;
     L*=1.-.86*m.g;
     vec3 s=vec3(.78,.84,.96)*L;
@@ -572,7 +636,9 @@ void main(){
     c=s;
   }
   if(sn<.997){
-    vec2 w=vec2(vn(p*1.6+3.)-.5,vn(p*1.6+17.)-.5)*.030+vec2(vn(p*8.)-.5,vn(p*8.+5.)-.5)*.010;
+    /* 一个像素盖住多长的冰面：盖得比波纹还长，就不再加那层波纹，远处才不会出锯齿 */
+    float fp=D*D/(max(uCam.y,.5)*uRes.y*1.54);
+    vec2 w=vec2(vn(p*1.6+3.)-.5,vn(p*1.6+17.)-.5)*.030*smoothstep(1.,.18,fp)+vec2(vn(p*8.)-.5,vn(p*8.+5.)-.5)*.010*smoothstep(.13,.03,fp);
     vec3 N=normalize(vec3(w.x,1.,w.y)),R=reflect(-v,N);R.y=abs(R.y)+.002;
     vec2 uv=gl_FragCoord.xy/uRes+w*vec2(.30,.80);vec4 rf=vec4(0);float bl=.0016+.0050*smoothstep(3.,14.,D*.6),W=0.;
     for(int i=-3;i<=3;i++){float x=float(i),k=exp(-x*x*.16);rf+=texture(uRefl,uv+vec2(x*.0005,x*bl))*k;W+=k;}rf/=W;
@@ -581,7 +647,7 @@ void main(){
     ice+=(sky(normalize(R),1.)*(1.-sat(rf.a))+rf.rgb)*fr*.86;
     vec2 cp=p+(vec2(vn(p*.9),vn(p*.9+40.))-.5)*1.5+(vec2(vn(p*4.),vn(p*4.+9.))-.5)*.16;float lw=.010+D*.0009;
     float ck=smoothstep(lw,0.,crack(cp*.26))*smoothstep(.38,.62,vn(p*.45+8.))+.45*smoothstep(lw*1.4,0.,crack(cp*.71+3.))*smoothstep(.55,.80,vn(p*.6+21.));
-    ice+=ck*(vec3(.030,.044,.085)+uGlow*vec3(.20,.095,.04)/(1.+r*r*.03))*smoothstep(46.,10.,D);
+    ice+=ck*(vec3(.030,.044,.085)+uGlow*(uTone*vec3(.20,.095,.04))/(1.+r*r*.03))*smoothstep(46.,10.,D);
     ice+=cand*.085+uFlash*.05+rings*.30;
     ice*=1.-.55*m.g;
     c=mix(ice,c,sn);
@@ -621,13 +687,13 @@ void main(){
   }
   vec3 T=vec3(0,3.6,0)-vP;float q=dot(T,T);T/=sqrt(q);
   vec3 L=mix(vec3(.018,.021,.050),vec3(.060,.075,.170),N.y*.5+.5)+vec3(.30,.10,.11)*sat(dot(N,vec3(DUSK.x,.1,DUSK.y)))*.5+vec3(.2,.28,.5)*sat(dot(N,MOON))*.35;
-  L+=vec3(1.,.50,.21)*uGlow*(2.3*sat(dot(N,T)*.7+.30)/(1.+q*.09)+.30);
+  L+=uTone*vec3(1.,.50,.21)*uGlow*(2.3*sat(dot(N,T)*.7+.30)/(1.+q*.09)+.30);
   L+=vec3(1.,.44,.16)*uCandle*.20*sat(.5+.5*dot(N,normalize(vec3(vP.x,.05,vP.z))));
   L+=uFlash*.7;L*=mix(.42,1.,smoothstep(-.05,.35,vL.y*vS.y));
   vec3 H=normalize(V+T);vec3 c=b*L;
-  c+=(sh*.8+.12)*pow(sat(dot(N,H)),mix(18.,46.,sh))*vec3(1.,.72,.45)*uGlow*.8;
+  c+=(sh*.8+.12)*pow(sat(dot(N,H)),mix(18.,46.,sh))*(uTone*vec3(1.,.72,.45))*uGlow*.8;
   c+=(sh*.6+.08)*pow(1.-sat(dot(N,V)),4.)*vec3(.12,.11,.20);
-  if(vOp>0.&&vK<.5&&vN.y>.5)c=vec3(3.2,1.5,.55)*vOp*(.6+.4*sin(uT*9.));
+  if(vOp>0.&&vK<.5&&vN.y>.5)c=uTone*vec3(3.2,1.5,.55)*vOp*(.6+.4*sin(uT*9.));
   o=vec4(c*mix(1.,.5,uDim),1.);}`),
 /* 蜡烛 */
 wax:program('wax',LIB+`layout(location=0) in vec3 aP;layout(location=1) in vec4 aA;layout(location=2) in vec2 aB;uniform mat4 uVP;uniform float uGift;out vec3 vN;out float vY,vF;out vec3 vP;uniform float uFire;
@@ -659,10 +725,10 @@ void main(){
   N=normalize(N+sn*(h33(vL*70.)-.5)*.16);
   vec3 T=vec3(0,3.8,0)-vP;float q=dot(T,T);T/=sqrt(q);
   vec3 L=mix(vec3(.030,.034,.082),vec3(.085,.100,.215),N.y*.5+.5)+vec3(.30,.10,.11)*sat(dot(N,vec3(DUSK.x,.1,DUSK.y)))*.5+vec3(.2,.28,.5)*sat(dot(N,MOON))*.40;
-  L+=vec3(1.,.50,.21)*uGlow*(2.0*pow(sat(dot(N,T)*.6+.40),1.5)/(1.+q*.06)+.13);
+  L+=uTone*vec3(1.,.50,.21)*uGlow*(2.0*pow(sat(dot(N,T)*.6+.40),1.5)/(1.+q*.06)+.13);
   vec3 C=uLamp-vP;float cq=dot(C,C);L+=vec3(1.,.43,.14)*uCandle*(.92+.08*sin(uT*8.3))*.40*sat(dot(N,C)/sqrt(cq)*.62+.38)/(cq*2.0+.16);
   L+=uFlash*.8;L*=mix(.45,1.,smoothstep(0.,.30,vL.y));
-  vec3 c=vC*L+pow(1.-sat(dot(N,V)),3.)*(vec3(.040,.050,.105)+vec3(.20,.09,.035)*uGlow*sat(dot(N,T)+.3))*mix(.4,1.,sn);
+  vec3 c=vC*L+pow(1.-sat(dot(N,V)),3.)*(vec3(.040,.050,.105)+uTone*vec3(.20,.09,.035)*uGlow*sat(dot(N,T)+.3))*mix(.4,1.,sn);
   if(vK>.5)c+=pow(sat(dot(N,normalize(V+normalize(vec3(-.3,.8,.6))))),40.)*vec3(.30,.27,.25)*(.3+uGlow);
   o=vec4(c*mix(1.,.35,uDim),1.);}`),
 /* 树顶的星 */
@@ -670,7 +736,7 @@ star:program('star',LIB+`layout(location=0) in vec3 aP;layout(location=1) in vec
 void main(){float a=uYaw+.55*sin(uT*.6),s=smoothstep(.72,1.,uPop);vec3 p=aP*s,n=aN;p.xz=rot(a)*p.xz;n.xz=rot(a)*n.xz;vP=p+vec3(0,9.62,0);vN=n;gl_Position=uVP*vec4(vP,1.);}`,LIB+`
 in vec3 vP,vN;out vec4 o;uniform vec3 uCam;uniform float uStar,uDim;
 void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);float f=pow(1.-abs(dot(N,V)),2.),k=.5+.5*dot(N,normalize(vec3(.3,.8,.5)));
-  vec3 c=vec3(.95,.58,.22)*(.05+.10*k)+vec3(.5,.55,.8)*f*.12;c+=vec3(1.,.50,.15)*uStar*(.34+1.25*k*k*k+.35*f);o=vec4(c*mix(1.,.7,uDim),1.);}`),
+  vec3 c=uTone*vec3(.95,.58,.22)*(.05+.10*k)+vec3(.5,.55,.8)*f*.12;c+=uTone*vec3(1.,.50,.15)*uStar*(.34+1.25*k*k*k+.35*f);o=vec4(c*mix(1.,.7,uDim),1.);}`),
 rays:program('rays',LIB+`layout(location=0) in vec2 aQ;uniform mat4 uVP;uniform vec3 uRt,uUp,uCam;out vec2 vQ;
 void main(){vec3 b=vec3(0,9.62,0);b+=normalize(uCam-b)*.5;vQ=aQ;gl_Position=uVP*vec4(b+(uRt*aQ.x+uUp*aQ.y)*3.4,1.);}`,LIB+`
 in vec2 vQ;out vec4 o;uniform float uStar,uDim;
@@ -678,7 +744,12 @@ void main(){float d=length(vQ);if(d>1.)discard;vec2 q=abs(vQ),r=abs(rot(.7854)*v
   float s=exp(-q.x*70.-q.y*3.6)*1.5+exp(-q.y*70.-q.x*5.2)+(exp(-r.x*80.-r.y*9.)+exp(-r.y*80.-r.x*9.))*.6;
   float a=atan(vQ.y,vQ.x),f=vn(vec2(a*5.+20.,uT*.22))*vn(vec2(a*11.+40.,uT*.31+5.));
   float g=exp(-d*7.)*.42+f*f*exp(-d*3.3)*1.15+.0035/(d*d+.010);
-  o=vec4(mix(vec3(1.,.56,.24),vec3(1.,.82,.60),exp(-d*9.))*(s*1.25+g*.72)*uStar*(.93+.07*sin(uT*2.3))*(1.-smoothstep(.6,1.,d))*mix(1.,.8,uDim),0.);}`),
+  o=vec4(uTone*mix(vec3(1.,.56,.24),vec3(1.,.82,.60),exp(-d*9.))*(s*1.25+g*.72)*uStar*(.93+.07*sin(uT*2.3))*(1.-smoothstep(.6,1.,d))*mix(1.,.8,uDim),0.);}`),
+/* 雪橇的剪影 */
+sled:program('sled',LIB+`layout(location=0) in vec2 aQ;uniform mat4 uVP;uniform vec3 uO,uRt,uUp,uFly;uniform float uFlip;out vec2 vU;
+void main(){vU=vec2(uFly.x*aQ.x,-aQ.y)*.5+.5;vec2 q=rot(uFly.y)*(aQ*vec2(3.9,1.3));gl_Position=uVP*vec4(uO+uRt*q.x+uUp*q.y*uFlip,1.);}`,LIB+`
+in vec2 vU;out vec4 o;uniform sampler2D uTex;uniform vec3 uFly;
+void main(){float a=texture(uTex,vU).a;o=vec4(uTone*vec3(1.,.60,.25)*a*uFly.z*.95,0.);}`),
 /* 烟花：每一根都是一条带子，顺着弹道往回看一小段时间 */
 burst:program('burst',LIB+`uniform mat4 uVP;uniform vec3 uO,uC1,uC2,uRt,uUp;uniform vec2 uTan;uniform float uPx,uAge,uScale,uSeed,uLife,uGrav,uLong,uAsp;uniform int uStyle,uM,uDot;out vec3 vC;out vec2 vU;flat out float vS;
 vec3 fly(vec3 d,float v,float t){float e=1.-exp(-2.3*t);vec3 p=uO+d*v*e;p.y-=uGrav*(t-e/2.3)/2.3;return p;}
@@ -719,7 +790,7 @@ void main(){
   vec3 S=vec3(0,9.62,0),M=mix(T,S,.45)+(uRt*(g.y-.5)*3.2+uUp*(g.z*1.4+.2));p=mix(mix(p,M,e),mix(M,S,e),e);
   vec4 c=uVP*vec4(p,1.);gl_Position=c;float s=mix(.0085,.026,pow(g.x,14.))*uSize*.36*uPx/c.w;s=max(s,uFine);gl_PointSize=clamp(s,1.6,26.);
   float tw=.62+.38*sin(uT*(2.+5.*g.y)+g.z*70.);
-  vC=mix(vec3(1.,.60,.27),vec3(1.,.40,.33),step(.74,h.z))*(.85+1.1*tw)*smoothstep(0.,.25,q)*(1.-smoothstep(.90,1.,d))*(1.+2.*e)*min(1.,s*s/2.6);}`,SPRITE_FS),
+  vC=uTone*mix(vec3(1.,.60,.27),vec3(1.,.40,.33),step(.74,h.z))*(.85+1.1*tw)*smoothstep(0.,.25,q)*(1.-smoothstep(.90,1.,d))*(1.+2.*e)*min(1.,s*s/2.6);}`,SPRITE_FS),
 /* 后期：泛光、调色 */
 down:program('down',LIB+FULL,LIB+`
 in vec2 vU;out vec4 o;uniform sampler2D uTex;uniform vec2 uD;uniform float uFirst;
@@ -749,7 +820,15 @@ const LOW=1.55,HIGH=8.60,STAR=[0,9.62,0];
 const reach=f=>lerp(3.30,.36,pow(clamp(f),.84)),crownR=y=>reach((y-LOW)/(HIGH-LOW));
 const mound=(x,z)=>{const r=hypot(x,z);return .34*exp(-(r*r)/11.5)+.018*sin(x*1.7+z*.9)*sin(z*2.1-x*.6)*exp(-r*.35)};
 const M={};
-function build(){
+/* 随机图，和着色器里的 h21 是同一套随机数 */
+function noise(){
+  const mx=h=>{h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return h^h>>>16},v=new Uint8Array(65536),d=new Uint8Array(262144);
+  for(let y=0;y<256;y++){const k=mx((y<128?y:y-256)+0x51ed27|0);for(let x=0;x<256;x++)v[y*256+x]=mx((x<128?x:x-256)+k|0)>>>24}
+  for(let y=0,i=0;y<256;y++)for(let x=0;x<256;x++){const r=x+1&255,u=(y+1&255)*256;d[i++]=v[y*256+x];d[i++]=v[y*256+r];d[i++]=v[u+x];d[i++]=v[u+r]}
+  return texture(256,256,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,d,gl.NEAREST);
+}
+async function build(){
+  S.noise=noise();await breath();
   const twigs=[],tips=[];
   const branch=(y,ang,L,f)=>{
     const c=cos(ang),s=sin(ang),rise=lerp(.10,.36,f)+rr(-.10,.13),droop=lerp(.46,.10,f),lift=lerp(.25,.30,f);
@@ -774,6 +853,7 @@ function build(){
   twigs.push([[0,8.3,0],[0,9.35,0],1],[[0,8.8,0],[0,9.35,0],1]);
   for(let i=0;i<7;i++){const a=i*2.4,y=8.85+i*.05;twigs.push([[0,y,0],[cos(a)*.22,y+.18,sin(a)*.22],1])}
 
+  await breath();
   /* 彩灯沿螺旋线缠上去，落在最近的枝梢 */
   const outer=tips.filter(t=>hypot(t.p[0],t.p[2])>crownR(t.p[1])*.74),bulbs=[];
   const tint=[[1,.46,.12],[1,.46,.12],[1,.46,.12],[1,.52,.16],[1,.52,.16],[1,.52,.16],[1,.66,.32],[1,.66,.32],[1,.16,.17],[1,.22,.26],[.42,.64,1]];
@@ -795,6 +875,7 @@ function build(){
   const CELL=.75,grid=new Map(),key=(x,y,z)=>(x+64)*16384+(y+64)*128+z+64;
   for(const b of bulbs){const k=key(...b.p.map(v=>floor(v/CELL)));if(!grid.has(k))grid.set(k,[]);grid.get(k).push(b)}
   for(let i=0,j=0;i<N;i++){
+    if(i%9000===8999)await breath();
     const at=(i+rnd())/N*total;while(cum[j]<at&&j<cum.length-1)j++;
     const [a,b,f]=twigs[j],L=len(sub(b,a)),d=norm(sub(b,a)),t=1-(cum[j]-at)/L,p=add(a,mul(sub(b,a),t));
     const e=norm(cross(d,abs(d[1])<.9?[0,1,0]:[1,0,0])),g=cross(d,e),an=rnd()*TAU,r=add(mul(e,cos(an)),mul(g,sin(an)));
@@ -814,21 +895,25 @@ function build(){
   const bd=[];bulbs.forEach(b=>bd.push(...b.p,...b.c,b.o,b.ph,b.s||rr(.30,.44),!b.s&&rnd()<.14?1:0));
   M.bulb=mesh([{data:sq,at:[[0,2]]},{data:new Float32Array(bd),at:[[1,3,0],[2,3,12],[3,4,24]],stride:40,inst:1}]);M.bulb.n=bulbs.length;
 
+  await breath();
   /* 彩球挂在枝梢，彼此隔开 */
   const pal=[[.95,.60,.27,0],[.95,.60,.27,3],[.92,.38,.28,0],[.92,.38,.28,1],[.46,.010,.030,0],[.46,.010,.030,2],[.46,.010,.030,0],[.82,.76,.78,1],[.82,.76,.78,0],[.90,.36,.40,0],[.90,.36,.40,3],[.020,.055,.24,0],[.012,.16,.17,2]];
+  const rosy=[[.95,.66,.52],[.95,.66,.52],[.92,.40,.46],[.92,.40,.46],[.52,.015,.085],[.52,.015,.085],[.52,.015,.085],[.92,.84,.86],[.92,.84,.86],[.95,.50,.58],[.95,.50,.58],[.34,.05,.24],[.78,.12,.30]];
+  const icy=[[.80,.86,.95],[.80,.86,.95],[.46,.64,.92],[.46,.64,.92],[.020,.075,.42],[.020,.075,.42],[.020,.075,.42],[.88,.90,.95],[.88,.90,.95],[.58,.72,.95],[.58,.72,.95],[.13,.07,.46],[.03,.24,.44]];
   const balls=[];const cand=outer.filter(t=>!t.used&&t.p[1]>1.1&&t.p[1]<8.7).sort(()=>rnd()-.5);
   for(const t of cand){if(balls.length>=104)break;const s=lerp(.215,.105,t.f)*rr(.82,1.14),gap=lerp(.74,.40,t.f),o=norm([t.p[0],0,t.p[2]]),p=add(t.p,mul(o,.05));
-    if(balls.every(b=>len(sub(b.p,p))>gap)&&bulbs.every(b=>len(sub(b.p,add(p,[0,-s*1.3,0])))>s*1.05)){const c=pick(pal),sh=rnd()<.68?0:pick([1,2,3]);balls.push({p,s:sh===3?s*.72:s,c,sh,sd:rnd(),o:clamp((p[1]-1)/8.6),band:sh===0&&c[3]<2&&rnd()<.34?1:0,w:[0,0],v:[0,0]})}}
+    if(balls.every(b=>len(sub(b.p,p))>gap)&&bulbs.every(b=>len(sub(b.p,add(p,[0,-s*1.3,0])))>s*1.05)){const ci=floor(rnd()*pal.length),c=pal[ci],sh=rnd()<.68?0:pick([1,2,3]);balls.push({p,s:sh===3?s*.72:s,c,cs:[c,rosy[ci],icy[ci]],sh,sd:rnd(),o:clamp((p[1]-1)/8.6),band:sh===0&&c[3]<2&&rnd()<.34?1:0,w:[0,0],v:[0,0]})}}
   S.balls=balls;
   const [U,V]=Q.sphere,g=[],ix=[];
   for(let v=0;v<=V;v++)for(let u=0;u<=U;u++)g.push(u/U,v/V,0);
   for(let v=0;v<V;v++)for(let u=0;u<U;u++){const a=v*(U+1)+u,b=a+U+1;ix.push(a,b,a+1,a+1,b,b+1)}
   const o0=g.length/3;for(const v of[0,.5,1])for(let u=0;u<=12;u++)g.push(u/12,v,1);
   for(let v=0;v<2;v++)for(let u=0;u<12;u++){const a=o0+v*13+u,b=a+13;ix.push(a,b,a+1,a+1,b,b+1)}
-  const od=[];balls.forEach(b=>od.push(...b.p,b.s,...b.c,b.sh,b.sd,b.o,b.band));
-  M.ball=mesh([{data:new Float32Array(g),at:[[0,3]]},{data:new Float32Array(od),at:[[1,4,0],[2,4,16],[3,4,32]],stride:48,inst:1},{data:new Float32Array(balls.length*2),at:[[4,2]],inst:1,live:1}],ix);M.ball.inst=balls.length;
+  const od=[];balls.forEach(b=>od.push(...b.p,b.s,...b.c,b.sh,b.sd,b.o,b.band,...b.cs[1],...b.cs[2]));
+  M.ball=mesh([{data:new Float32Array(g),at:[[0,3]]},{data:new Float32Array(od),at:[[1,4,0],[2,4,16],[3,4,32],[5,3,48],[6,3,60]],stride:72,inst:1},{data:new Float32Array(balls.length*2),at:[[4,2]],inst:1,live:1}],ix);M.ball.inst=balls.length;
   S.swing=new Float32Array(balls.length*2);
 
+  await breath();
   /* 树干 + 树芯 */
   const fp=[],fi=[],lathe=(pts,k)=>{const b=fp.length/7;pts.forEach(([r,y],i)=>{for(let u=0;u<=20;u++){const a=u/20*TAU;fp.push(cos(a)*r,y,sin(a)*r,cos(a),0,sin(a),k);if(i&&u<20){const p=b+i*21+u;fi.push(p-21,p,p-20,p-20,p,p+1)}}})};
   lathe([[.34,0],[.25,.35],[.21,1.2],[.18,2.6]],0);
@@ -860,6 +945,7 @@ function build(){
   const ci={data:new Float32Array(cd),at:[[1,4,0],[2,2,16]],stride:24,inst:1};
   M.wax=mesh([{data:new Float32Array(wp),at:[[0,3]]},ci]);M.wax.n=wp.length/3;M.wax.inst=cps.length;M.flame=mesh([{data:sq,at:[[0,2]]},ci]);
 
+  await breath();
   /* 小雪人：一高一矮，中间捧着最后一支蜡烛 */
   const pv=[];let cur;
   const put=(p,n,c,k)=>{const {x,s,lean,w,yaw}=cur,a=sin(lean),b=cos(lean),d=sin(yaw),e=cos(yaw),t=([X,Y,Z])=>{const u=X*b-Y*a,v=X*a+Y*b;return[u*e+Z*d,v,Z*e-u*d]},q=t(mul(p,s)),m=t(n);pv.push(q[0]+x,q[1],q[2],...m,...c,k,w)};
@@ -882,6 +968,7 @@ function build(){
   }
   M.pal=mesh([{data:new Float32Array(pv),at:[[0,3,0],[1,3,12],[2,3,24],[3,2,36]],stride:44}]);M.pal.n=pv.length/11;
 
+  await breath();
   /* 树顶星 */
   const sp=[],rim=i=>{const a=PI/2+i*PI/5,r=i%2?.26:.64;return[cos(a)*r,sin(a)*r,0]};
   for(let i=0;i<10;i++)for(const z of[.19,-.19]){const a=rim(i),b=rim(i+1),c=[0,0,z],n=mul(norm(cross(sub(b,a),sub(c,a))),z>0?1:-1);for(const v of z>0?[a,b,c]:[b,a,c])sp.push(...v,...n)}
@@ -902,25 +989,39 @@ function build(){
   x.fillStyle='rgb(0,0,17)';for(let i=0;i<15;i++){const k=lerp(1.13,.83,i/14);x.beginPath();for(let j=0;j<=160;j++){const [X,Z]=hc(j/160*TAU);x.lineTo(px(X*k),px((Z-.6)*k+.6))}x.fill()}
   S.map=texture(0,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
 
-  /* 心：在轮廓里均匀取点，再鼓起来 */
-  const HW=512,HH=256,hv=new Float32Array(HW*HH*4),tab=new Float32Array(1024),bin=(x,y)=>floor((atan2(y,x)/TAU+1)%1*1024);
-  for(let i=0;i<24000;i++){const t=i/24000*TAU,x=16*sin(t)**3,y=13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t),b=bin(x,y);tab[b]=max(tab[b],hypot(x,y))}
-  for(let i=0;i<HW*HH;i++){let x,y,s;do{x=rr(-16.5,16.5);y=rr(-17.5,12.5);s=hypot(x,y)/(tab[bin(x,y)]||9)}while(s>1);
-    if(rnd()<.24){const k=pow(rnd(),.35),q=lerp(s,1,k);x*=q/s;y*=q/s;s=q}
-    let z=7.6*pow(max(0,1-s*s),.55)*(rnd()<.5?-1:1);if(rnd()<.16)z*=rnd();hv.set([x*.215,(y+2.4)*.215,z*.215,s],i*4)}
-  S.heart=texture(HW,HH,gl.RGBA16F,gl.RGBA,gl.FLOAT,hv,gl.NEAREST);
-
-  /* 远景全景图 */
-  const PW=min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)),pt=target(PW,round(PW*.21/TAU));gl.bindTexture(gl.TEXTURE_2D,pt.tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
-  gl.viewport(0,0,pt.w,pt.h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);M.empty=gl.createVertexArray();gl.bindVertexArray(M.empty);use(P.pano,{uPxA:TAU/PW});gl.drawArrays(gl.TRIANGLES,0,3);S.pano=pt.tex;
+  S.heart=texture(512,512,gl.RGBA16F,gl.RGBA,gl.FLOAT,null,gl.NEAREST);   /* 心和雪花的点，晚一点再填 */
 
   const count=n=>Float32Array.from({length:n},(_,i)=>i);
   M.dust=mesh([{data:count(Q.dust),at:[[0,1]]}]);M.snow=mesh([{data:count(Q.snow),at:[[0,1]]}]);
   M.spark=mesh([{data:SP.data,at:[[0,4,0],[1,4,16],[2,4,32],[3,4,48]],stride:64,live:1}]);
 }
+/* 心和雪花要等点亮之后才用得上，所以画面出来以后再慢慢算，不耽误第一眼 */
+/* 心：在轮廓里均匀取点，再鼓起来 */
+async function heart(){
+  const HW=512,HH=256,hv=new Float32Array(HW*HH*4),tab=new Float32Array(1024),bin=(x,y)=>floor((atan2(y,x)/TAU+1)%1*1024);
+  for(let i=0;i<24000;i++){const t=i/24000*TAU,x=16*sin(t)**3,y=13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t),b=bin(x,y);tab[b]=max(tab[b],hypot(x,y))}
+  for(let i=0;i<HW*HH;i++){if(i%16000===15999)await breath();let x,y,s;do{x=rr(-16.5,16.5);y=rr(-17.5,12.5);s=hypot(x,y)/(tab[bin(x,y)]||9)}while(s>1);
+    if(rnd()<.24){const k=pow(rnd(),.35),q=lerp(s,1,k);x*=q/s;y*=q/s;s=q}
+    let z=7.6*pow(max(0,1-s*s),.55)*(rnd()<.5?-1:1);if(rnd()<.16)z*=rnd();hv.set([x*.215,(y+2.4)*.215,z*.215,s],i*4)}
+  gl.bindTexture(gl.TEXTURE_2D,S.heart);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,HW,HH,gl.RGBA,gl.FLOAT,hv);
+}
+/* 雪花：一根枝条转六次 */
+async function flake(){
+  const seg=[[0,0,4.3,0,2.6]],twig=(x,y,a,l,w)=>seg.push([x,y,x+cos(a)*l,y+sin(a)*l,w]);
+  for(const [r,l] of[[.95,.62],[1.55,1.05],[2.2,1.32],[2.85,1],[3.45,.60]])for(const s of[1,-1]){const a=s*PI/3;twig(r,0,a,l,1.15);if(l>.9)for(const [t,k] of[[.42,.30],[.70,.20]])for(const b of[0,2*a])twig(r+cos(a)*l*t,sin(a)*l*t,b,k,.8)}
+  for(const s of[1,-1])seg.push([.95,0,.475,s*.8227,.9],[1.75,0,.875,s*1.5155,.55]);
+  const cum=[],n=131072,v=new Float32Array(n*4),g=()=>(rnd()+rnd()+rnd()-1.5)*1.1;let W=0;for(const s of seg)cum.push(W+=hypot(s[2]-s[0],s[3]-s[1])*s[4]);
+  for(let i=0;i<n;i++){if(i%9000===8999)await breath();const q=rnd()*W;let k=0;while(cum[k]<q)k++;const [a,b,c,d]=seg[k],t=rnd(),w=k?.026:.044,o=floor(rnd()*6)*PI/3+PI/6,x=lerp(a,c,t)+g()*w,y=lerp(b,d,t)+g()*w;v.set([x*cos(o)-y*sin(o),x*sin(o)+y*cos(o),g()*w*1.8,0],i*4)}
+  gl.bindTexture(gl.TEXTURE_2D,S.heart);gl.texSubImage2D(gl.TEXTURE_2D,0,0,256,512,256,gl.RGBA,gl.FLOAT,v);
+}
+/* 远景全景图 */
+function backdrop(){
+  const PW=min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE)),pt=target(PW,round(PW*.21/TAU));gl.bindTexture(gl.TEXTURE_2D,pt.tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+  gl.viewport(0,0,pt.w,pt.h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);M.empty=gl.createVertexArray();gl.bindVertexArray(M.empty);bindTex(5,S.noise);use(P.pano,{uPxA:TAU/PW,uNz:5});gl.drawArrays(gl.TRIANGLES,0,3);S.pano=pt.tex;
+}
 
 /* ═════════ 状态 ═════════ */
-const S={t:0,T:-1,from:2,to:2,p:1,dur:3,gal:.86,face:0,beat:0,dim:0,hold:0,flash:[],rip:[[0,0,-99,1],[0,0,-99,1],[0,0,-99,1]],ri:0,shells:[],later:[],word:null,hop:[0,0],hv:[0,0],ptr:[9,9,0],scale:1,frac:1};
+const S={t:0,T:-1,from:2,to:2,p:1,dur:3,gal:.86,face:0,beat:0,dim:0,hold:0,flash:[],rip:[[0,0,-99,1],[0,0,-99,1],[0,0,-99,1]],ri:0,shells:[],later:[],word:null,hop:[0,0],hv:[0,0],ptr:[9,9,0],scale:1,frac:1,tone:0,tw:[1,0,0],notes:[]};
 const later=(s,f)=>S.later.push([S.t+s,f]);
 
 /* 火星：环形缓冲，发射一次后全靠显卡算 */
@@ -931,7 +1032,21 @@ function spark(p,v,life,c,size,grav=.6,drag=1.4,wob=.04){
   SP.lo=min(SP.lo,i);SP.hi=max(SP.hi,i);SP.i=(i+1)%SP.N;
 }
 const R=(a=1,b)=>b===undefined?Math.random()*a:a+(b-a)*Math.random(),ball3=()=>{const z=R(-1,1),a=R(TAU),r=sqrt(1-z*z);return[r*cos(a),z,r*sin(a)]};
-const GOLDEN=[[1,.62,.26],[1,.45,.24],[1,.74,.48],[1,.32,.34]];
+/* 灯色：暖金、玫瑰、冰蓝。lamp 是原来的金灯、红灯、蓝灯各换成什么颜色，leaf 是松针从深到浅，gold 是火星 */
+const TONES=[
+  {lamp:[[1,.48,.13],[1,.19,.21],[.42,.64,1]],dark:[.018,.062,.040],light:[.062,.165,.088],gold:[[1,.62,.26],[1,.45,.24],[1,.74,.48],[1,.32,.34]]},
+  {lamp:[[1,.33,.37],[1,.07,.30],[1,.62,.86]],dark:[.066,.014,.032],light:[.310,.090,.150],gold:[[1,.46,.50],[1,.28,.45],[1,.72,.72],[1,.16,.36]]},
+  {lamp:[[.44,.70,1.15],[.14,.30,1.25],[.72,.55,1.25]],dark:[.012,.038,.080],light:[.095,.190,.320],gold:[[.52,.78,1.1],[.28,.50,1.2],[.84,.93,1.1],[.66,.56,1.2]]}];
+{const [a,b,c]=TONES[0].lamp,r=[cross(b,c),cross(c,a),cross(a,b)],D=dot(a,r[0]);
+ for(const t of TONES){t.map=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)t.map.push((t.lamp[0][i]*r[0][j]+t.lamp[1][i]*r[1][j]+t.lamp[2][i]*r[2][j])/D)}}
+const tint=k=>TONES[0][k].map((_,i)=>TONES.reduce((s,t,j)=>s+t[k][i]*S.tw[j],0));   /* 换色时三套颜色按比例调和 */
+let GOLDEN=TONES[0].gold;
+/* 灯跟着音乐亮：记下最近几个音的高度，换算成每一圈灯此刻多亮 */
+const EQ=new Float32Array(14),pulse=(y,v=1)=>{S.notes.push([y,S.t,v]);if(S.notes.length>12)S.notes.shift()};
+function listen(){
+  if(Sound.cue.length){const now=Sound.ctx.currentTime-(Sound.ctx.outputLatency||0);Sound.cue=Sound.cue.filter(c=>c[0]>now||(Sound.on&&pulse(c[1],c[2]),false))}
+  EQ.fill(0);for(const [y,t,v] of S.notes){const a=S.t-t,e=v*exp(-a*3.4)*min(1,a*26)*(calm?.45:1);if(e>.01)for(let i=0;i<14;i++){const d=i/1.3-y;EQ[i]+=e*exp(-d*d*1.5)}}
+}
 const any=a=>a[floor(Math.random()*a.length)];
 function puff(p,n,sp,life=1.4,cols=GOLDEN,size=.045,k=2.4){for(let i=0;i<n;i++)spark(p,mul(ball3(),sp*R(.25,1)),life*R(.5,1.1),mul(any(cols),k*R(.5,1.3)),size*R(.6,1.3),1.1,2.2)}
 function ripple(x,z,v=3.4){S.rip[S.ri]=[x,z,S.t,v];S.ri=(S.ri+1)%3}
@@ -947,9 +1062,33 @@ function launch(o,opt={}){
 function volley(n=5){for(let i=0;i<n;i++)later(i*.42+R(.18),()=>{const w=min(1,view.asp*.8),x=(i%2?1:-1)*(R(4.6,9.2)*w),z=R(3,8),fx=norm([view.f[0],0,view.f[2]]),p=add(mul(view.x,x),mul(fx,z));launch([p[0],view.asp<.9?R(9.5,14):R(7.6,11),p[2]],{style:[0,2,1,3,4,0][i%6]})})}
 
 /* 队形变换 */
-function morphTo(k){if(S.p<1){S.want=k;return false}if(S.to===k)return false;S.from=S.to;S.to=k;S.p=0;S.dur=k===0?3:2.7;Sound.whoosh();if(k===1)later(1.9,()=>{const c=[0,5.2,0];for(let i=0;i<170;i++)spark(add(c,mul(ball3(),2.2)),mul(ball3(),R(1,4)),R(1.2,2.6),mul(any([[1,.2,.3],[1,.5,.4],[1,.75,.5]]),3),.05,.4,1.6);S.flash.push([S.t,[1,.24,.28],.55])});label();return true}
-const label=()=>{$('#bMorph span').textContent=['变成心','变星河','变回树'][S.to]};
-const nextShape=()=>morphTo((S.to+1)%3);
+function morphTo(k){if(S.p<1){S.want=k;return false}if(S.to===k)return false;S.from=S.to;S.to=k;S.p=0;S.dur=k===0?3:2.7;Sound.whoosh();if(k===1)later(1.9,()=>{const c=[0,5.2,0];for(let i=0;i<170;i++)spark(add(c,mul(ball3(),2.2)),mul(ball3(),R(1,4)),R(1.2,2.6),mul(any([[1,.2,.3],[1,.5,.4],[1,.75,.5]]),3),.05,.4,1.6);S.flash.push([S.t,[1,.24,.28],.55])});if(k===3)later(1.9,()=>{for(let i=0;i<200;i++){const a=R(TAU),r=R(.5,4.2);spark([sin(cam.az+PI/2)*cos(a)*r,5.25+sin(a)*r,cos(cam.az+PI/2)*cos(a)*r],mul(ball3(),R(.2,1.6)),R(1.2,3),mul(any([[.55,.78,1.1],[.85,.94,1.1],[.40,.60,1.2]]),2.6),R(.02,.05),.5,1.4,.1)}S.flash.push([S.t,[.36,.56,1],.5])});label();return true}
+const label=()=>{$('#bMorph span').textContent=[tx('变成心','Heart'),tx('变星河','Galaxy'),tx('变雪花','Flake'),tx('变回树','Tree')][S.to]};
+const nextShape=()=>morphTo((S.to+1)%4);
+
+/* ═════════ 圣诞老人偶尔从树后面飞过去 ═════════ */
+function sledPic(){
+  const c=document.createElement('canvas');c.width=1200;c.height=400;const g=c.getContext('2d');g.fillStyle=g.strokeStyle='#fff';g.lineCap=g.lineJoin='round';
+  const el=(x,y,a,b,r=0)=>{g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()},ln=(w,...p)=>{g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
+  const deer=(x,y,f)=>{g.save();g.translate(x,y);g.scale(1.55,1.55);
+    el(0,0,29,12.5,-.06);el(19,-4,13,12,-.5);g.beginPath();g.moveTo(16,-10);g.quadraticCurveTo(28,-22,34,-38);g.lineTo(43,-33);g.quadraticCurveTo(40,-14,27,3);g.fill();el(44,-38,11,5.6,.32);el(33,-43,6,2.4,-.7);el(-29,-5,5,3,-.5);
+    ln(2.4,37,-41,33,-54,38,-66);ln(2.1,34,-53,26,-62);ln(2.1,33.5,-56,43,-60);ln(2.2,40,-42,42,-54,50,-63);ln(1.9,42,-54,53,-54);
+    for(const [w,...p] of f?[[5,21,7,36,13,49,6],[4.4,14,9,25,21,38,21],[5.4,-21,5,-33,15,-49,15],[4.6,-15,8,-23,22,-38,27]]:[[5,20,8,29,20,22,32],[4.4,14,9,13,24,24,33],[5.4,-20,5,-25,19,-14,30],[4.6,-15,8,-13,23,-25,33]])ln(w,...p);g.restore()};
+  deer(1010,150,1);deer(830,172,0);deer(650,196,1);
+  ln(3,300,214,470,206,640,186,820,162,1000,140);ln(2.4,320,236,650,206,1000,156);
+  g.beginPath();g.moveTo(110,170);g.quadraticCurveTo(92,258,150,290);g.lineTo(312,290);g.quadraticCurveTo(372,282,366,214);g.quadraticCurveTo(396,214,392,184);g.quadraticCurveTo(352,176,336,226);g.quadraticCurveTo(300,244,236,236);g.quadraticCurveTo(168,232,150,150);g.closePath();g.fill();
+  g.lineWidth=8;g.beginPath();g.moveTo(86,322);g.lineTo(352,322);g.quadraticCurveTo(410,316,404,272);g.stroke();ln(6,168,290,160,322);ln(6,296,290,304,322);
+  el(174,158,52,58,-.15);ln(9,180,104,196,92);el(264,190,40,46);el(277,132,22,22);g.beginPath();g.moveTo(254,126);g.quadraticCurveTo(262,86,236,78);g.quadraticCurveTo(286,66,300,122);g.fill();el(232,80,8.5,8.5);ln(15,282,168,322,190);
+  g.globalCompositeOperation='destination-out';ln(5,256,128,300,124);
+  const t=texture(0,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c,gl.LINEAR);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);return t;
+}
+const sledAt=u=>{const s=S.sled;return add(add(s.mid,mul(s.x,s.d*lerp(-s.w,s.w,u))),[0,1.5*sin(u*PI)+.18*sin(u*21),0])};
+function sleigh(){
+  if(S.sled||view.f[1]<-.22)return;S.sledTex||=sledPic();
+  const h=hypot(view.f[0],view.f[2]),D=cam.d+14,w=D*view.th*view.asp+4.5,L=clamp(w*.55,8.5,14);
+  S.sled={t0:S.t,d:R()<.5?-1:1,w,dur:L,x:view.x,mid:[view.e[0]+view.f[0]/h*D,max(5,view.e[1]+D*(view.f[1]/h+view.th*.5)),view.e[2]+view.f[2]/h*D]};
+  for(let i=1;i*.3<L-.5;i++)later(i*.3,()=>Sound.jingle(sin(PI*i*.3/L)**2*(i%4?.6:1)));
+}
 
 /* ═════════ 镜头 ═════════ */
 const FOV=36*PI/180,cam={az:-.55,el:.02,d:27,taz:-.55,tel:.02,td:27,home:18,va:0,y:4,ty:4};
@@ -1002,6 +1141,7 @@ function glows(F,mirror){
   if(F.uStar>0){use(P.rays,F);gl.bindVertexArray(M.quad.vao);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
   const act=S.shells.filter(s=>S.t>=s.t0);
   if(act.length){use(P.burst,F);gl.bindVertexArray(M.empty);const m=mirror?10:28;for(const s of act){set(P.burst,{uO:s.o,uC1:s.c1,uC2:s.c2,uAge:S.t-s.t0,uScale:s.scale,uSeed:s.seed,uLife:s.life,uGrav:s.grav,uLong:s.long,uStyle:s.style,uM:m,uDot:0});gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,m*2+2,Q.rays);set(P.burst,{uDot:1});gl.drawArrays(gl.POINTS,0,Q.rays)}}
+  if(S.sled){const s=S.sled,u=clamp((S.t-s.t0)/s.dur);bindTex(2,S.sledTex);use(P.sled,F,{uTex:2,uO:sledAt(u),uFlip:mirror?-1:1,uFly:[s.d,s.d*(.30*cos(u*PI)+.03*sin(S.t*2.3)),smooth(0,.07,u)*smooth(1,.93,u)]});gl.bindVertexArray(M.quad.vao);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
   use(P.spark,F);gl.bindVertexArray(M.spark.vao);gl.drawArrays(gl.POINTS,0,SP.N);
   if(S.word&&S.t>=S.word.t0){const w=S.word;use(P.words,F,{uO:w.o,uAge:S.t-w.t0,uStay:w.stay,uSize:w.size,uFine:w.fine*F.uPx/(view.th*w.D)});gl.bindVertexArray(w.m.vao);gl.drawArrays(gl.POINTS,0,w.n)}
   if(!mirror){use(P.snow,F);gl.bindVertexArray(M.snow.vao);gl.drawArrays(gl.POINTS,0,Q.snow)}
@@ -1011,9 +1151,9 @@ function render(){
   const head=T<0?0:max(0,(T-3)/3.3)*1.02,glow=smooth(3.1,6.3,T)*lerp(1,.72,k)*lerp(1,.5,S.dim),star=T<0?0:smooth(6.2,6.5,T)*(1+2.6*exp(-max(0,T-6.4)*1.5))+(S.starUp||0);
   const fire=T<0?0:max(0,(T-6.4)/1.5),fl=[0,0,0];
   for(const [t0,c,a] of S.flash){const e=exp(-(S.t-t0)*5.5)*a;fl[0]+=c[0]*e;fl[1]+=c[1]*e;fl[2]+=c[2]*e}
-  const th=view.th,common={uT:S.t,uHead:head>1.02?1.02+(head-1.02)*1:head,uGlow:glow,uStar:star,uFire:fire,uCandle:smooth(0,1,fire),uFlash:fl,uFrom:S.from,uTo:S.to,uP:S.p,uK:k,uSolid:1-smooth(0,.35,k),uBeat:S.beat,uFace:S.face,uYaw:-cam.az,uGal:S.gal,uHT:7,uPano:6,uPair:S.pair,uLamp:S.lamp,uHop:S.hop,
-    uPop:T<0?0:clamp((T-2.5)/1.9),uGift:T<0?0:clamp((T-2.2)/1.7),uDim:S.dim,uPtr:[S.ptr[0],S.ptr[1],S.ptr[2]*smooth(6,8,T)],uAsp:view.asp,uHold:S.hold,uOrb:S.t*.22,uAur:lerp(.62,1,smooth(5,9,T)),uTan:[th*view.asp,th],uFw:view.f};
-  bindTex(7,S.heart);bindTex(6,S.pano);
+  const th=view.th,common={uT:S.t,uHead:head>1.02?1.02+(head-1.02)*1:head,uGlow:glow,uStar:star,uFire:fire,uCandle:smooth(0,1,fire),uFlash:fl,uFrom:S.from,uTo:S.to,uP:S.p,uK:k,uSolid:1-smooth(0,.35,k),uBeat:S.beat,uFace:S.face,uYaw:-cam.az,uGal:S.gal,uHT:7,uPano:6,uNz:5,uEq:EQ,uTone:tint('map'),uMix:S.tw,uLfA:tint('dark'),uLfB:tint('light'),uPair:S.pair,uLamp:S.lamp,uHop:S.hop,
+    uPop:T<0?0:clamp((T-2.5)/1.9),uGift:T<0?0:clamp((T-2.2)/1.7),uDim:S.dim,uPtr:[S.ptr[0],S.ptr[1],S.ptr[2]*smooth(6,8,T)],uAsp:view.asp,uHold:S.hold,uOrb:S.t*.22,uAur:lerp(.62,1,smooth(5,9,T))*(1+.7*S.tw[2]),uTan:[th*view.asp,th],uFw:view.f};
+  bindTex(7,S.heart);bindTex(6,S.pano);bindTex(5,S.noise);
   const mir=v=>[v[0],-v[1],v[2]];
   /* 1. 冰面上的倒影 */
   let b=B.refl;gl.bindFramebuffer(gl.FRAMEBUFFER,b.fb);gl.viewport(0,0,b.w,b.h);gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -1043,18 +1183,23 @@ let last=0,raf=0,skip=3;
 function step(dt){
   S.t+=dt;const T0=S.T;if(S.T>=0)S.T+=dt;const T=S.T,hit=t=>T0<t&&T>=t;
   for(let i=S.later.length;i--;)if(S.t>=S.later[i][0])S.later.splice(i,1)[0][1]();
+  listen();for(let k=0;k<3;k++)S.tw[k]+=((k===S.tone)-S.tw[k])*(1-exp(-dt*3.2));
   if(S.p<1){S.p=min(1,S.p+dt/S.dur);if(S.p>=1){S.from=S.to;const k=S.want;if(k!=null){S.want=null;morphTo(k)}}}
   /* 开场的节拍 */
   if(T>=0){
     if(T>3&&T<6.4){const u=clamp((T-3)/3.3),y=lerp(.35,9.55,u),r=crownR(y)*1.05+.24;for(let s=0;s<2;s++){const a=u*TAU*4.2+s*PI-S.t*.2;for(let i=0;i<3;i++)spark([cos(a)*r,y,sin(a)*r],mul(ball3(),.5),R(.5,1.4),mul(any(GOLDEN),3.2),R(.03,.07),.7,1.2)}}
-    if(hit(6.35)){S.flash.push([S.t,[1,.62,.34],.9]);ripple(0,0,5.2);puff(STAR,220,5,2.6,GOLDEN,.055,3.2);Sound.bloom()}
+    if(hit(6.35)){S.flash.push([S.t,GOLDEN[0],.9]);ripple(0,0,5.2);puff(STAR,220,5,2.6,GOLDEN,.055,3.2);Sound.bloom()}
     if(hit(7.3))volley(6);
     if(hit(7.6))letter(true);
-    if(hit(9.6)){$('#dock').classList.remove('gone');$('#hint').classList.remove('gone');later(9,()=>$('#hint').classList.add('gone'))}
+    if(hit(9.6)){$('#dock').classList.remove('gone');wake();later(.6,()=>hint())}
     if(T>7&&Math.random()<dt*7)spark(add(STAR,mul(ball3(),.2)),[R(-.3,.3),R(-.1,.3),R(-.3,.3)],R(2,4),mul(any(GOLDEN),2),R(.02,.045),.28,.8,.12);
+    /* 没拆过的礼物，时不时闪一下 */
+    if(T>11&&Math.random()<dt*.8){const g=any(S.gifts);if(!g.say)puff(add(g.top,[0,.06,0]),7,.7,1.2,GOLDEN,.034,2)}
     /* 偶尔划过一颗流星 */
-    if(T>16&&!calm){S.met=(S.met??6)-dt;if(S.met<0){S.met=R(9,18);const a=cam.az+PI+R(-.5,.5),p=[sin(a)*30,R(15,22),cos(a)*30],d=R()<.5?-1:1;S.meteor={p,v:add(mul(view.x,16*d),[0,-R(4,7),0]),n:.75}}}
+    if(T>16){S.met=(S.met??6)-dt;if(S.met<0){S.met=R(9,18);const a=cam.az+PI+R(-.5,.5),p=[sin(a)*30,R(15,22),cos(a)*30],d=R()<.5?-1:1;S.meteor={p,v:add(mul(view.x,16*d),[0,-R(4,7),0]),n:.75}}}
   }
+  if(T>26&&!S.word){S.fly=(S.fly??0)-dt;if(S.fly<0){S.fly=R(45,80);sleigh()}}
+  if(S.sled){const s=S.sled,u=(S.t-s.t0)/s.dur;if(u>=1)S.sled=null;else{const p=add(sledAt(u),mul(s.x,-s.d*2.7));for(s.n=(s.n||0)+dt*230;s.n>1;s.n--)spark(add(p,mul(ball3(),.32)),[R(-.35,.35),R(-.5,.1),R(-.35,.35)],R(.8,2.8),mul(any(GOLDEN),R(1.4,3.2)),R(.03,.09),.25,.7,.12)}}
   if(S.meteor){const m=S.meteor;for(let i=0;i<9;i++){const q=add(m.p,mul(m.v,dt*i/9));spark(q,mul(m.v,.02),R(.3,1),mul([.8,.9,1],3.2),R(.05,.13),0,1,0)}m.p=add(m.p,mul(m.v,dt));if((m.n-=dt)<0)S.meteor=null}
   /* 烟花 */
   for(let i=S.shells.length;i--;){const s=S.shells[i],a=S.t-s.t0;
@@ -1074,10 +1219,10 @@ function step(dt){
   const wd=S.word&&S.t>S.word.t0-.3&&S.t<S.word.t0+S.word.stay+1.4?1:0;S.dim+=(wd-S.dim)*min(1,dt*2.6);if(wd!==S.wd){S.wd=wd;$('#letter').style.opacity=wd?0:1}
   if(S.word&&S.t>S.word.t0+S.word.stay+3.6){gl.deleteBuffer(S.word.m.buf[0]);gl.deleteVertexArray(S.word.m.vao);S.word=null}
   /* 按住不放 */
-  const d=drag;if(d&&!d.moved&&ptrs.size===1&&T>8){const k=clamp((performance.now()-d.t-180)/620);S.hold=k;ringAt(d.x,d.y,k);if(k>=1&&!d.done){d.done=1;ringAt(0,0,0);morphTo(S.to===0?1:0)}}else{S.hold*=exp(-dt*4);if(!d)ringAt(0,0,0)}
+  const d=drag;if(d&&!d.moved&&ptrs.size===1&&T>8){const k=clamp((performance.now()-d.t-180)/620);S.hold=k;ringAt(d.x,d.y,k);if(k>=1&&!d.done){d.done=did.hold=1;ringAt(0,0,0);morphTo(S.to===0?1:0)}}else{S.hold*=exp(-dt*4);if(!d)ringAt(0,0,0)}
   /* 镜头 */
-  if(T>=0&&T<9&&!cam.touched){const u=smooth(0,8.6,T);cam.taz=lerp(-.95,.10,u);cam.tel=lerp(.0,-.055,smooth(3,8,T))+.07*sin(clamp(T/8.6)*PI);cam.td=cam.home*lerp(1.34,1,smooth(1.5,8,T))}
-  else if(!drag){cam.taz+=cam.va*dt;cam.va*=exp(-dt*2.2);if(!calm&&S.t-(cam.rest||0)>2.5)cam.taz+=dt*(T<0?.045:.055)*(S.word?0:1)}
+  if(T>=0&&T<9&&!cam.touched){const u=smooth(0,8.6,T);cam.taz=lerp(calm?-.35:-.95,.10,u);cam.tel=lerp(.0,-.055,smooth(3,8,T))+.07*sin(clamp(T/8.6)*PI);cam.td=cam.home*lerp(calm?1.12:1.34,1,smooth(1.5,8,T))}
+  else if(!drag){cam.taz+=cam.va*dt;cam.va*=exp(-dt*2.2);if(S.t-(cam.rest||0)>2.5)cam.taz+=dt*(T<0?.045:.055)*(calm?.45:1)*(S.word?0:1)}
   const q=1-exp(-dt*(T<9?3:7));cam.az+=(cam.taz-cam.az)*q;cam.el+=(cam.tel-cam.el)*q;cam.d+=(cam.td-cam.d)*q;cam.y+=(cam.ty-cam.y)*q;
   const fa=-(cam.az+.30*sin(S.t*.45));S.face=fa;
   S.ptr[2]*=exp(-dt*.7);
@@ -1089,8 +1234,19 @@ function frame(now){
   raf=requestAnimationFrame(frame);const ms=now-last;last=now;
   if(skip)skip--;else adapt(ms);   /* 刚开始和刚从后台回来的几帧不算数 */
   for(let r=min(.12,ms/1000);r>0;r-=.05)step(min(.05,r));
-  render();if(snap)takeShot();
+  render();if(snap)takeShot();if(warmed<WARM.length){warmUp();skip=2}
 }
+/* 有些东西第一次画会顿一下。趁还没点亮，每帧先在角落里悄悄画一个，后面就顺了 */
+const WARM=[['ball','ball',4,3],['gift','gift',4,3],['pal','pal',4,3],['star','star',4,3],['wax','wax',4,3],['fir','fir',4,3],['burst','empty',5,4,1],['burst','empty',0,1,1],['bulb','bulb',5,4,1],['dust','dust',0,1,1],['flame','flame',5,4,1],['rays','quad',5,4,1],['words','quad',0,1,1],['sled','quad',5,4,1]];
+let warmed=0;
+function warmUp(){
+  const [p,m,mode,n,glow]=WARM[warmed++];bindTex(0,S.map);gl.enable(gl.DEPTH_TEST);if(glow){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)}
+  gl.useProgram(P[p].id);gl.bindVertexArray(M[m].vao||M[m]);
+  for(const b of[B.refl,B.ms||B.scene]){gl.bindFramebuffer(gl.FRAMEBUFFER,b.fb);gl.viewport(0,0,b.w,b.h);if(p==='ball'||p==='fir')gl.drawElementsInstanced(mode,n,gl.UNSIGNED_INT,0,1);else gl.drawArraysInstanced(mode,0,n,1)}
+  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);if(warmed===WARM.length)rehearse();
+}
+/* 按钮的阴影、纸条的毛玻璃第一次显示时也会顿，先用看不见的方式显示一下 */
+function rehearse(){const l=['#dock','#hint','#slip','#wish'].map($);l.forEach(e=>e.classList.add('prep'));setTimeout(()=>l.forEach(e=>e.classList.remove('prep')),300)}
 /* 跑不动就悄悄降一档清晰度，越卡降得越快；缓过来了再一档一档升回去 */
 const STEPS=[[1,1],[.82,1],[.68,.8],[.56,.6],[.45,.45],[.45,.3]];   /* [清晰度, 松针数量] */
 let lv=0,best=0,slow=[],spent=0,good=0,rising=false,was=0,stuck=0;
@@ -1105,13 +1261,14 @@ function adapt(ms){
   else level(lv+(m>250?3:m>70?2:1));
 }
 /* ═════════ 声音：现场合成的八音盒 ═════════ */
-const Sound={ctx:null,on:true,
+const Sound={ctx:null,on:true,cue:[],
   start(){if(this.ctx){this.ctx.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
     const c=this.ctx=new A(),m=this.out=c.createGain(),lim=c.createDynamicsCompressor();m.gain.value=this.on?.8:0;m.connect(lim);lim.connect(c.destination);
     const n=c.sampleRate*2.8|0,ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*pow(1-i/n,3.2)}
     const v=c.createConvolver();v.buffer=ir;const w=c.createGain();w.gain.value=.34;v.connect(w);w.connect(m);this.dry=c.createGain();this.dry.connect(m);this.dry.connect(v);
     const nb=this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    this.next=c.currentTime+1.2;this.song=0;this.bar=0;this.timer=setInterval(()=>this.play(),180)},
+    this.song=0;this.bar=0},
+  go(){if(!this.ctx||this.timer)return;this.next=this.ctx.currentTime+1.2;this.timer=setInterval(()=>this.play(),180)},
   toggle(){this.on=!this.on;if(this.ctx)this.out.gain.setTargetAtTime(this.on?.8:0,this.ctx.currentTime,.15);return this.on},
   bell(f,t,v,L=2.2){const c=this.ctx;for(const [r,a,d] of[[1,1,1],[2.004,.32,.62],[4.18,.16,.26],[6.8,.06,.12]]){if(f*r>12000)continue;const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.004);g.gain.exponentialRampToValueAtTime(1e-4,t+L*d);o.connect(g);g.connect(this.dry);o.start(t);o.stop(t+L*d+.05)}},
   pad(fs,t,L,v){const c=this.ctx,g=c.createGain(),l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=620;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+L*.35);g.gain.linearRampToValueAtTime(0,t+L*1.25);l.connect(g);g.connect(this.dry);for(const f of fs)for(const q of[-4,5]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f;o.detune.value=q;o.connect(l);o.start(t);o.stop(t+L*1.3)}},
@@ -1123,18 +1280,20 @@ const Sound={ctx:null,on:true,
   whoosh(){if(!this.ctx)return;const t=this.ctx.currentTime;this.hiss(t,2.2,.07,300,2600,1.2,'bandpass');[0,4,7,12,16,19,24].forEach((n,i)=>this.bell(this.hz(n),t+.2+i*.16,.055,2.4))},
   climb(){if(!this.ctx)return;const t=this.ctx.currentTime;for(let i=0;i<26;i++)this.bell(this.hz([0,2,4,7,9][i%5]+12*floor(i/5)-12),t+3+i*.125,.022+.0012*i,1.3)},
   bloom(){if(!this.ctx)return;const t=this.ctx.currentTime;[0,7,12,16,19,24].forEach((n,i)=>this.bell(this.hz(n),t+i*.035,.12,4));this.hiss(t,2.4,.05,6000,900,.7,'bandpass')},
+  jingle(v){if(!this.ctx)return;const t=this.ctx.currentTime;for(const f of[3900,5230,6870])this.bell(f*(1+Math.random()*.01),t+Math.random()*.014,.016*v,.24)},
   play(){const c=this.ctx;if(!c||c.state!=='running')return;while(this.next<c.currentTime+.7){const s=SONGS[this.song],b=s.bars[this.bar],q=s.beat;let t=this.next;
-    for(const [n,d] of b.m){if(n!==null)this.bell(this.hz(n+s.key),t+Math.random()*.008,.135,2.7);t+=d*q}
-    const tot=b.m.reduce((a,x)=>a+x[1],0);b.c.forEach((ch,i)=>{const L=tot*q/b.c.length,t0=this.next+i*L,r=CH[ch],st=s.arp,n=round(tot/b.c.length/st);this.pad(r.map(x=>this.hz(x+s.key-24)),t0,L,.020);for(let j=0;j<n;j++)this.bell(this.hz(r[[0,1,2,1,2,1][j%6]]+s.key-12),t0+j*st*q,j?.030:.045,1.9)});
+    for(const [n,d] of b.m){if(n!==null){this.bell(this.hz(n+s.key),t+Math.random()*.008,.135,2.7);this.cue.push([t,lerp(1.4,9,clamp((n+s.key+5)/21)),1])}t+=d*q}
+    const tot=b.m.reduce((a,x)=>a+x[1],0);b.c.forEach((ch,i)=>{const L=tot*q/b.c.length,t0=this.next+i*L,r=CH[ch],st=s.arp,n=round(tot/b.c.length/st);this.pad(r.map(x=>this.hz(x+s.key-24)),t0,L,.020);for(let j=0;j<n;j++){const k=[0,1,2,1,2,1][j%6];this.bell(this.hz(r[k]+s.key-12),t0+j*st*q,j?.030:.045,1.9);this.cue.push([t0+j*st*q,1.3+k*.9,.3])}});
     this.next+=tot*q;if(++this.bar>=s.bars.length){this.bar=0;this.song=(this.song+1)%SONGS.length;this.next+=1.6}}}
 };
-/* 三首公有领域的老歌：平安夜（1818）、圣诞树（1824）、铃儿响叮当（1857） */
-const CH={C:[0,4,7],F:[5,9,12],G:[7,11,14],g:[7,11,17],D:[2,6,9],d:[2,5,9]};
+/* 四首公有领域的老歌：平安夜（1818）、圣诞树（1824）、铃儿响叮当（1857）、祝你圣诞快乐（英国民歌） */
+const CH={C:[0,4,7],F:[5,9,12],G:[7,11,14],g:[7,11,17],D:[2,6,9],d:[2,5,9],E:[4,8,11],a:[9,12,16]};
 const tune=s=>s.split('|').map(b=>{const [m,c]=b.split('@');return{m:m.trim().split(/\s+/).map(x=>{const [n,d]=x.split(':');return[n==='-'?null:+n,+d]}),c:c.trim().split(/\s+/)}});
 const SONGS=[
   {key:0,beat:.37,arp:1,bars:tune('7:1.5 9:.5 7:1 4:3@C|7:1.5 9:.5 7:1 4:3@C|14:2 14:1 11:3@g|12:2 12:1 7:3@C|9:2 9:1 12:1.5 11:.5 9:1@F|7:1.5 9:.5 7:1 4:3@C|9:2 9:1 12:1.5 11:.5 9:1@F|7:1.5 9:.5 7:1 4:3@C|14:2 14:1 17:1.5 14:.5 11:1@g|12:3 16:3@C|12:1.5 7:.5 4:1 7:1.5 5:.5 2:1@C g|0:6@C')},
   {key:3,beat:.60,arp:.5,bars:tune('-:2 -5:1@C|0:.75 0:.25 0:1 2:1@C|4:.75 4:.25 4:1.5 4:.5@C|2:.5 4:.5 5:1 -1:1@g|2:1 0:1 -5:1@C|0:.75 0:.25 0:1 2:1@C|4:.75 4:.25 4:1.5 4:.5@C|2:.5 4:.5 5:1 -1:1@g|2:1 0:1 -:.5 7:.5@C|7:.5 4:.5 9:1.5 7:.5@C|7:.5 5:.5 5:1.5 5:.5@g|5:.5 2:.5 7:1.5 5:.5@g|5:.5 4:.5 4:1 -5:1@C|0:.75 0:.25 0:1 2:1@C|4:.75 4:.25 4:1.5 4:.5@C|2:.5 4:.5 5:1 -1:1@g|2:1 0:2@C')},
-  {key:0,beat:.40,arp:1,bars:tune('4:1 4:1 4:2@C|4:1 4:1 4:2@C|4:1 7:1 0:1.5 2:.5@C|4:4@C|5:1 5:1 5:1.5 5:.5@F|5:1 4:1 4:1 4:.5 4:.5@C|4:1 2:1 2:1 4:1@D|2:2 7:2@G|4:1 4:1 4:2@C|4:1 4:1 4:2@C|4:1 7:1 0:1.5 2:.5@C|4:4@C|5:1 5:1 5:1.5 5:.5@F|5:1 4:1 4:1 4:.5 4:.5@C|7:1 7:1 5:1 2:1@G|0:4@C')}];
+  {key:0,beat:.40,arp:1,bars:tune('4:1 4:1 4:2@C|4:1 4:1 4:2@C|4:1 7:1 0:1.5 2:.5@C|4:4@C|5:1 5:1 5:1.5 5:.5@F|5:1 4:1 4:1 4:.5 4:.5@C|4:1 2:1 2:1 4:1@D|2:2 7:2@G|4:1 4:1 4:2@C|4:1 4:1 4:2@C|4:1 7:1 0:1.5 2:.5@C|4:4@C|5:1 5:1 5:1.5 5:.5@F|5:1 4:1 4:1 4:.5 4:.5@C|7:1 7:1 5:1 2:1@G|0:4@C')},
+  {key:-2,beat:.42,arp:.5,bars:tune('-:2 -5:1@C|0:1 0:.5 2:.5 0:.5 -1:.5@C|-3:1 -3:1 -3:1@F|2:1 2:.5 4:.5 2:.5 0:.5@D|-1:1 -5:1 -5:1@G|4:1 4:.5 5:.5 4:.5 2:.5@E|0:1 -3:1 -5:.5 -5:.5@a|-3:1 2:1 -1:1@d g|0:2 -5:1@C|0:1 0:1 0:1@C|-1:2 -1:1@G|0:1 -1:1 -3:1@a D|-5:2 2:1@G|4:1 2:1 0:1@C|7:1 -5:1 -5:.5 -5:.5@G|-3:1 2:1 -1:1@d g|0:3@C')}];
 
 /* ═════════ 互动 ═════════ */
 const ptrs=new Map();let drag=null,pinch=0;
@@ -1145,11 +1304,11 @@ cv.addEventListener('pointerdown',e=>{if(!ready)return;try{cv.setPointerCapture(
   if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now(),moved:false};else if(drag)drag.moved=true;cv.classList.add('drag');cam.va=0});
 cv.addEventListener('pointermove',e=>{if(!ready)return;
   const nx=e.clientX/innerWidth*2-1,ny=1-e.clientY/innerHeight*2;S.ptr[0]=nx;S.ptr[1]=ny;S.ptr[2]=1;
-  if(S.T>6&&(!S.pl||hypot(S.pl[0]-e.clientX,S.pl[1]-e.clientY)>9)){S.pl=[e.clientX,e.clientY];const p=at(e.clientX,e.clientY,5);for(let i=0;i<3;i++)spark(add(p,mul(ball3(),.05)),mul(ball3(),.28),R(.5,1.5),mul(any(GOLDEN),1.7),R(.012,.034),.55,1)}
+  if(S.T>6&&(!S.pl||hypot(S.pl[0]-e.clientX,S.pl[1]-e.clientY)>9)){S.pl=[e.clientX,e.clientY];if(e.pointerType==='mouse')cv.classList.toggle('hot',!drag&&S.T>7&&!!under(e.clientX,e.clientY));const p=at(e.clientX,e.clientY,5);for(let i=0;i<3;i++)spark(add(p,mul(ball3(),.05)),mul(ball3(),.28),R(.5,1.5),mul(any(GOLDEN),1.7),R(.012,.034),.55,1)}
   if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d;return}
   if(!drag)return;if(!drag.moved&&hypot(e.clientX-drag.x,e.clientY-drag.y)>9)drag.moved=true;
-  if(drag.moved){const dx=e.clientX-drag.lx,dy=e.clientY-drag.ly,k=3.6/min(innerWidth,innerHeight);cam.touched=1;cam.taz-=dx*k;cam.va=lerp(cam.va,-dx*k*60,.3);cam.tel=clamp(cam.tel+dy*k*.8,-.21,1.32);wake()}
+  if(drag.moved){did.turn=1;const dx=e.clientX-drag.lx,dy=e.clientY-drag.ly,k=3.6/min(innerWidth,innerHeight);cam.touched=1;cam.taz-=dx*k;cam.va=lerp(cam.va,-dx*k*60,.3);cam.tel=clamp(cam.tel+dy*k*.8,-.21,1.32);wake()}
   drag.lx=e.clientX;drag.ly=e.clientY});
 const zoom=k=>{cam.touched=1;cam.td=clamp(cam.td*k,cam.home*.42,cam.home*1.7);cam.rest=S.t};
 function up(e){if(!ptrs.delete(e.pointerId))return;pinch=0;if(ptrs.size){const [p]=ptrs.values();if(drag){drag.lx=p[0];drag.ly=p[1]}return}cv.classList.remove('drag');const d=drag;drag=null;if(d&&!d.moved&&!d.done&&performance.now()-d.t<420&&e.type==='pointerup')tap(e.clientX,e.clientY)}
@@ -1158,57 +1317,98 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom(exp(clamp(e.deltaY,-120,
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});   /* 画布自己处理触摸：不然刚滑完就点按钮，会被浏览器吞掉 */
 
+/* 手指或鼠标底下是什么：谁离得最近就算谁 */
+function under(x,y){
+  let best=null,bd=1;const px=innerHeight/(2*view.th),see=(kind,o,p,r,least,far)=>{const [a,c,w]=project(p),d=hypot(a-x,c-y)/max(least,r/w*px);if(d<bd&&w<cam.d+far){bd=d;best=[kind,o]}};
+  if(S.to===0&&S.p>=1)for(const b of S.balls)see('ball',b,add(b.p,[0,-b.s*1.3,0]),b.s*1.25,phone?24:15,.4);
+  for(const g of S.gifts)see('gift',g,g.p,g.r,phone?22:14,.5);
+  see('pair',0,add(S.pair,[0,.72,0]),.92,24,1);see('star',0,STAR,.7,30,9);return best;
+}
+/* 越高的地方，声音越高 */
+const note=y=>{did.tree=1;Sound.chime(clamp(floor((y-1)/.95),0,8));pulse(y,1.7)};
 function tap(x,y){
-  if(S.T<7)return;const tree=S.to===0&&S.p>=1;
-  if(tree){
-    let best=null,bd=1e9;
-    S.balls.forEach((b,i)=>{const [a,c,w]=project(add(b.p,[0,-b.s*1.3,0])),d=hypot(a-x,c-y),r=max(phone?24:15,b.s*1.25/w*innerHeight/(2*view.th));if(d<r&&w<cam.d+.4&&d<bd){bd=d;best=[b,i]}});
-    if(best){const [b,i]=best,k=norm([b.p[0],0,b.p[2]]);b.v[0]+=k[2]*R(2.6,3.6)*(R()<.5?1:-1);b.v[1]+=R(2.4,3.4)*(R()<.5?1:-1);puff(add(b.p,[0,-b.s,0]),34,1.9,1.3,[[b.c[0]*1.1+.1,b.c[1]+.08,b.c[2]+.06],[1,.72,.42]],.034,2.6);Sound.chime(i);return}
-  }
-  {const [a,c,w]=project(add(S.pair,[0,.72,0])),k=innerHeight/(2*view.th)/w;if(abs(a-x)<.92*k&&abs(c-y)<.86*k&&w<cam.d+1){S.hv[0]=2.5;later(.16,()=>S.hv[1]=2.5);const o=add(S.pair,[0,2.5,0]);for(let i=0;i<30;i++)spark(add(S.lamp,mul(ball3(),.1)),[R(-.5,.5),R(1.2,3),R(-.5,.5)],R(.9,1.8),mul(any([[1,.30,.34],[1,.55,.40]]),2.4),R(.03,.05),.5,1.2);launch(o,{soft:1,up:.35,scale:.95,style:2,c:[[1,.22,.28],[1,.62,.44]]});Sound.chime(4);later(.18,()=>Sound.chime(7));return}}
-  let gb=null,gd=1e9;S.gifts.forEach(g=>{const [a,c,w]=project(g.p),d=hypot(a-x,c-y),r=g.r/w*innerHeight/(2*view.th);if(d<r&&w<gd){gd=w;gb=g}});
-  if(gb&&(gd<cam.d+.5)){if(!gb.on){gb.on=1;gb.until=S.t+3.2;puff(gb.top,60,3,1.6);const o=add(gb.top,[0,3.4,0]);later(.45,()=>launch(o,{soft:1,up:0,scale:1.15,style:any([2,4,0]),c:any(FW)}));Sound.bloom()}return}
-  const [sx,sy,sw]=project(STAR);if(hypot(sx-x,sy-y)<max(30,.7/sw*innerHeight/(2*view.th))){S.starUp=2.4;puff(STAR,160,4.6,2.4);S.flash.push([S.t,[1,.62,.34],.5]);ripple(0,0,5);Sound.bloom();return}
+  if(S.T<7)return;const tree=S.to===0&&S.p>=1,[kind,b]=under(x,y)||[];
+  if(kind==='ball'){const k=norm([b.p[0],0,b.p[2]]),c=b.cs[S.tone];b.v[0]+=k[2]*R(2.6,3.6)*(R()<.5?1:-1);b.v[1]+=R(2.4,3.4)*(R()<.5?1:-1);puff(add(b.p,[0,-b.s,0]),34,1.9,1.3,[[c[0]*1.1+.1,c[1]+.08,c[2]+.06],GOLDEN[2]],.034,2.6);note(b.p[1]);return}
+  if(kind==='gift')return unwrap(b);
+  if(kind==='pair'){{S.hv[0]=2.5;later(.16,()=>S.hv[1]=2.5);const o=add(S.pair,[0,2.5,0]);for(let i=0;i<30;i++)spark(add(S.lamp,mul(ball3(),.1)),[R(-.5,.5),R(1.2,3),R(-.5,.5)],R(.9,1.8),mul(any([[1,.30,.34],[1,.55,.40]]),2.4),R(.03,.05),.5,1.2);launch(o,{soft:1,up:.35,scale:.95,style:2,c:[[1,.22,.28],[1,.62,.44]]});Sound.chime(4);later(.18,()=>Sound.chime(7));return}}
+  if(kind==='star'){S.starUp=2.4;puff(STAR,160,4.6,2.4);S.flash.push([S.t,GOLDEN[0],.5]);for(let i=9;i>0;i--)later((9-i)*.05,()=>pulse(i,1.2));ripple(0,0,5);Sound.bloom();return}
   const d=ray(x,y);
   const hitTree=(()=>{const n=at(x,y),r=hypot(n[0],n[2]);return n[1]>1&&n[1]<9.2&&r<crownR(n[1])*1.05})();
-  if(tree&&hitTree){const p=at(x,y,crownR(at(x,y)[1])*.9);puff(p,46,2.1,1.6);Sound.chime(floor(R(9)));return}
+  if(tree&&hitTree){const p=at(x,y,crownR(at(x,y)[1])*.9);puff(p,46,2.1,1.6);note(p[1]);return}
   if(d[1]<-.012){const t=-view.e[1]/d[1],g=add(view.e,mul(d,t));if(len(g)<40){ripple(g[0],g[2],2.6);puff(add(g,[0,.06,0]),26,1.6,1.3,[[.8,.88,1],[1,.7,.45]],.03);Sound.chime(floor(R(5)));return}}
-  const n=view.f,t=(cam.d+R(2,6))/dot(d,n),o=add(view.e,mul(d,t));o[1]=max(o[1],3);launch(o);
+  const n=view.f,t=(cam.d+R(2,6))/dot(d,n),o=add(view.e,mul(d,t));o[1]=max(o[1],3);did.sky=1;launch(o);
+}
+
+/* 拆礼物：每份里有一句话，打乱了放，再拆还是那一句 */
+let bag=[],slipT;
+function unwrap(g){
+  did.gift=1;if(g.on)return;g.on=1;g.until=S.t+5.8;
+  if(!g.say){if(!bag.length)bag=GIFTS.map(s=>s[+EN]).sort(()=>Math.random()-.5);g.say=bag.pop()}
+  puff(g.top,60,3,1.6);const o=add(g.top,[0,4.3,0]);later(.45,()=>launch(o,{soft:1,up:0,scale:1.15,style:any([2,4,0]),c:any(FW)}));Sound.bloom();slip(g);
+  if(!S.all&&S.gifts.every(g=>g.say)){S.all=1;later(6.4,()=>{toast(tx('礼物都拆完了，今晚的烟花也归你','That was the last one. The fireworks are yours too.'));volley(14)})}
+}
+/* 纸条从盒子里飘出来，停在盒子上方 */
+function slip(g){
+  const el=$('#slip'),[x0,y0]=project(g.top),en=latin(g.say);el.classList.toggle('en',en);el.getAnimations().forEach(a=>a.cancel());
+  if(en)el.textContent=g.say;else el.replaceChildren(...g.say.match(/[^，。]+[，。]*/g).map(s=>{const i=document.createElement('span');i.textContent=s;return i}));
+  el.style.width='max-content';const q=document.createRange();q.selectNodeContents(el);const l=[...q.getClientRects()];el.style.width=ceil(max(...l.map(r=>r.right))-min(...l.map(r=>r.left)))+(en?52:44)+'px';
+  const w=el.offsetWidth,h=el.offsetHeight,x=clamp(x0,w/2+16,innerWidth-w/2-16),y=clamp(y0-h/2-70,h/2+16,innerHeight-h/2-100),T=(x,y,s,r)=>`translate(${x-w/2}px,${y-h/2}px) scale(${s}) rotate(${r}deg)`;
+  el.animate(calm?[{opacity:0,transform:T(x,y,1,-1.5)},{opacity:1,transform:T(x,y,1,-1.5)}]:[{opacity:0,transform:T(x0,y0,.1,-18)},{opacity:1,offset:.3},{opacity:1,transform:T(x,y,1,-1.5)}],{duration:calm?300:1000,easing:'cubic-bezier(.16,.9,.3,1)',fill:'both'});
+  clearTimeout(slipT);slipT=setTimeout(()=>el.animate([{opacity:1},{opacity:0}],{duration:800,fill:'both'}),6000);
+}
+
+/* 提示一条一条来，已经会的就不再说 */
+const did={},HINTS=[['tree',tx('点一点树，灯会唱歌','Tap the tree and the lights sing')],['gift',tx('树下每份礼物里，都有一句话','There’s a line inside every gift')],['sky',tx('点夜空，放一朵烟花','Tap the sky for a firework')],
+  ['hold',tx('按住树不放，它会变成心','Press and hold the tree to turn it into a heart')],['turn',phone?tx('拖动转着看，双指拉近','Drag to look around, pinch to get closer'):tx('拖动转着看，滚轮拉近','Drag to look around, scroll to get closer')]];
+function hint(i=0){
+  const h=$('#hint');while(i<HINTS.length&&did[HINTS[i][0]])i++;if(i>=HINTS.length)return;
+  if(sheets.some(s=>!s.classList.contains('gone')))return later(3,()=>hint(i));
+  h.textContent=HINTS[i][1];h.classList.remove('gone');later(6.5,()=>{h.classList.add('gone');later(1.6,()=>hint(i+1))});
+}
+
+/* 换灯色：从树脚一路亮到树顶 */
+function setTone(k,now){
+  S.tone=k;GOLDEN=TONES[k].gold;document.documentElement.dataset.tone=k;if(now){S.tw=[0,0,0];S.tw[k]=1;return}
+  for(let i=0;i<9;i++)later(i*.075,()=>{pulse(1+i*.95,1.6);Sound.chime(i)});
 }
 
 /* 星光写字 */
 async function writeSky(str){
   str=str.trim().slice(0,24);if(!str)return;
-  const fam='"Noto Serif SC","Songti SC","STZhongsong","Source Han Serif SC","Noto Serif CJK SC",serif';
-  try{await Promise.race([document.fonts.load('500 120px "Noto Serif SC"',str),new Promise(r=>setTimeout(r,1600))])}catch{}
+  const fam=latin(str)?'"Source Serif 4",Georgia,"Noto Serif",serif':'"Noto Serif SC","Songti SC","STZhongsong","Source Han Serif SC","Noto Serif CJK SC",serif';
+  try{await Promise.race([document.fonts.load('500 120px '+fam.split(',')[0],str),new Promise(r=>setTimeout(r,1600))])}catch{}
   const tall=view.asp<.9,per=tall?6:12,ch=[...str],wide=ch.some(c=>c.charCodeAt(0)>255);let lines=[];
-  if(wide){const n=ceil(ch.length/per),k=ceil(ch.length/n);for(let i=0;i<ch.length;i+=k)lines.push(ch.slice(i,i+k).join(''))}
+  if(wide){   /* 分行时不拆开词：“一起”要在同一行 */
+    const n=ceil(ch.length/per),k=ch.length/n,seg=n>1&&Intl.Segmenter?[...new Intl.Segmenter('zh',{granularity:'word'}).segment(str)].map(s=>s.segment):ch;let l='';
+    for(const s of seg){if(l&&lines.length<n-1&&!/^[，。！？、；：,.!?~～…）)》」』]/.test(s)&&[...l].length+[...s].length/2>k){lines.push(l);l=''}l+=s}lines.push(l)}
   else{let l='';for(const w of str.split(/\s+/)){if((l+' '+w).trim().length>per*1.9&&l){lines.push(l);l=w}else l=(l+' '+w).trim()}lines.push(l)}
   const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),F=230,font=`500 ${F}px ${fam}`;x.font=font;
   const W=ceil(max(...lines.map(l=>x.measureText(l).width)))+40,H=ceil(lines.length*F*1.12+50);c.width=W;c.height=H;x.font=font;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
   x.strokeStyle='#fff';x.lineJoin='round';x.lineWidth=F*(tall?.030:.006);   /* 竖屏上字小，笔画描粗一点 */
   lines.forEach((l,i)=>{const y=25+(i+.5)*F*1.12;x.fillText(l,W/2,y);x.strokeText(l,W/2,y)});
-  const d=x.getImageData(0,0,W,H).data,pts=[];for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2)if(d[(j*W+i)*4+3]>120)pts.push(i+Math.random()*2,j+Math.random()*2);
-  let n=pts.length/2;const MAX=phone?12000:19000,out=[];for(let i=n-1;i>0;i--){const j=floor(Math.random()*(i+1));for(const k of[0,1]){const t=pts[i*2+k];pts[i*2+k]=pts[j*2+k];pts[j*2+k]=t}}
-  n=min(n,MAX);for(let i=0;i<n;i++)out.push((pts[i*2]-W/2)/(W/2),-(pts[i*2+1]-H/2)/(W/2));
-  if(!n)return;
+  await breath();const d=x.getImageData(0,0,W,H).data,pts=[];await breath();for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2)if(d[(j*W+i)*4+3]>120)pts.push(i+Math.random()*2,j+Math.random()*2);
+  await breath();let n=pts.length/2;const MAX=phone?12000:19000,out=[];for(let i=n-1;i>max(0,n-1-MAX);i--){const j=floor(Math.random()*(i+1));for(const k of[0,1]){const t=pts[i*2+k];pts[i*2+k]=pts[j*2+k];pts[j*2+k]=t}}
+  const all=n;n=min(n,MAX);for(let i=all-n;i<all;i++)out.push((pts[i*2]-W/2)/(W/2),-(pts[i*2+1]-H/2)/(W/2));
+  if(!n)return;await breath();
   const D=cam.d*.56,half=D*view.th,size=min(half*view.asp*.86,half*(tall?.95:.80)*W/H,half*view.asp*.2*max(...lines.map(l=>[...l].length))*(wide?1:.6));
   S.word={m:mesh([{data:new Float32Array(out),at:[[0,2]]}]),n,t0:S.t+.25,stay:5.6,size,D,fine:size/(W/2)*(tall?4.8:3)*view.th,o:add(view.e,add(mul(view.f,D),mul(view.y,tall?half*.90-size*H/W:half*.36)))};
-  later(1.2,()=>Sound.chime(4));later(8.1,()=>{S.starUp=2.6;puff(STAR,170,4.4,2.6);S.flash.push([S.t,[1,.62,.34],.5]);ripple(0,0,5);Sound.bloom()});
+  later(1.2,()=>Sound.chime(4));later(8.1,()=>{S.starUp=2.6;puff(STAR,170,4.4,2.6);S.flash.push([S.t,GOLDEN[0],.5]);ripple(0,0,5);Sound.bloom()});
 }
 
 /* 信 */
-let card={...DEFAULT};
+let card;
+const latin=s=>/^[\x00-\u024f\u2010-\u2026]+$/.test(s),wear=o=>{card={to:o.to?o.to+tx('：',','):DEFAULT.to,text:o.text||DEFAULT.text,from:o.from||''}};
 function letter(show){
   const el=$('#letter');el.textContent='';el.classList.toggle('long',card.text.length>60);if(!show)return;let n=0;
-  for(const [cls,str] of[['to',card.to],['txt',card.text],['from',card.from]]){if(!str)continue;const p=document.createElement('p');p.className=cls;p.setAttribute('aria-label',str);
+  for(const [cls,str] of[['to',card.to],['txt',card.text],['from',card.from]]){if(!str)continue;const p=document.createElement('p');p.className=cls+(latin(str)?' en':'');p.setAttribute('aria-label',str);
     for(const ch of str){const i=document.createElement('i');i.textContent=ch;i.setAttribute('aria-hidden','true');i.style.animationDelay=(n++*.075+(cls==='from'?.5:0))+'s';p.append(i)}el.append(p)}
 }
-const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode([o.to,o.text,o.from].join('\u0001')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const dec=s=>{try{const [to,text,from]=new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))).split('\u0001');return{to:(to||'').slice(0,16),text:(text||'').slice(0,120),from:(from||'').slice(0,16)}}catch{return null}};
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode([o.to,o.text,o.from,...(o.tone?[o.tone]:[])].join('\u0001')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function readCard(){
-  const m=location.hash.match(/^#c=([\w-]+)/),o=(m&&dec(m[1]))||(CARD.to||CARD.text||CARD.from?CARD:null);if(!o)return;
-  card={to:o.to?o.to+'：':'',text:o.text||DEFAULT.text,from:o.from};if(o.to){$('#ask').textContent=o.to+'，\n有一棵树在等你点亮';document.title='给'+o.to+'的圣诞树'}
+  const o=GOT||CARD,{to,from}=o,gap=s=>/[!-~\u00c0-\u024f]$/.test(s)?s+' ':s;wear(o);if(o.tone)setTone(o.tone,true);
+  $('#ask').textContent=(to?to+tx('，\n',',\n'):'')+(from?tx(gap(from)+'给你留了一棵树',from+' left you a Christmas tree'):to?tx('有一棵树在等你点亮','a tree is waiting for you'):tx('有一棵树，在等你点亮','A tree is waiting for you'));
+  if(to)document.title=tx('给'+(/^[!-~]/.test(to)?' ':'')+gap(to)+'的圣诞树','A Christmas tree for '+to);
+  let me='';try{me=localStorage.getItem('tree.from')||''}catch{}$('#cFrom').value=me||GOT&&to||'';   /* 收到贺卡的人回信时，落款已经替他写好 */
 }
 
 /* 面板 */
@@ -1218,21 +1418,22 @@ function open(s){const was=!s.classList.contains('gone');closeAll();if(!was){$('
 sheets.forEach(s=>s.querySelector('.x').onclick=closeAll);
 let tt;const toast=s=>{const t=$('#toast');t.textContent=s;t.classList.remove('gone');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('gone'),3200)};
 $('#bMorph').onclick=()=>{closeAll();nextShape();wake()};
+$('#bTone').onclick=()=>{closeAll();setTone((S.tone+1)%3);wake()};
 $('#bFire').onclick=()=>{closeAll();volley(6);wake()};
 $('#bWish').onclick=()=>open($('#wish'));
 $('#bCard').onclick=()=>open($('#card'));
 $('#bMusic').onclick=e=>{const on=Sound.toggle();e.currentTarget.setAttribute('aria-pressed',on);wake()};
-$('#wish').onsubmit=e=>{e.preventDefault();const i=$('#wText'),v=i.value.trim()||i.placeholder;if(S.word)return toast('等上一句飞完');i.value='';i.blur();closeAll();if(S.to!==0)morphTo(0);writeSky(v)};
+$('#wish').onsubmit=e=>{e.preventDefault();const i=$('#wText'),v=i.value.trim()||i.placeholder;if(S.word)return toast(tx('等上一句飞完','Let the last one land first'));i.value='';i.blur();closeAll();if(S.to!==0)morphTo(0);writeSky(v)};
 /* 只有真正部署在网上、并且不是嵌在别人页面里时，链接才有意义 */
 const live=/^https?:$/.test(location.protocol)&&self===top;
-$('#card').onsubmit=async e=>{e.preventDefault();const o={to:$('#cTo').value.trim(),text:$('#cText').value.trim()||$('#cText').placeholder,from:$('#cFrom').value.trim()};
-  card={to:o.to?o.to+'：':'',text:o.text,from:o.from};document.activeElement.blur();
-  if(!live){closeAll();letter(true);fit();toast('贺卡已换上。放到自己的网址后，这里会给出专属链接');return}
+$('#card').onsubmit=async e=>{e.preventDefault();const o={to:$('#cTo').value.trim(),text:$('#cText').value.trim()||$('#cText').placeholder,from:$('#cFrom').value.trim(),tone:S.tone};
+  wear(o);try{localStorage.setItem('tree.from',o.from)}catch{}document.activeElement.blur();
+  if(!live){closeAll();letter(true);fit();toast(tx('贺卡已换上。放到自己的网址后，这里会给出专属链接','Your card is on the tree. Once this page is online, you get a link to send'));return}
   const url=location.href.split('#')[0]+'#c='+enc(o);$('#link').value=url;$('#linkBox').hidden=false;letter(true);fit();
-  try{await navigator.clipboard.writeText(url);toast('链接已复制，发给 TA 吧')}catch{$('#link').select();toast('长按下面的链接复制')}};
-if(!live)$('#cNote').textContent='现在是预览。放到自己的网址后，这里会生成可以发给别人的专属链接。';
+  try{await navigator.clipboard.writeText(url);toast(tx('链接已复制，发给 TA 吧','Link copied. Go and send it'))}catch{$('#link').select();toast(tx('长按下面的链接复制','Press and hold the link below to copy it'))}};
+if(!live)$('#cNote').textContent=tx('现在是预览。放到自己的网址后，这里会生成可以发给别人的专属链接。','This is a preview. Once the page is online, you get a link here that you can send.');
 $('#link').onfocus=e=>e.target.select();
-if(phone&&navigator.share){$('#bSend').hidden=false;$('#bSend').onclick=()=>navigator.share({title:'有一棵树，在等你点亮',url:$('#link').value}).catch(()=>{})}
+if(phone&&navigator.share){$('#bSend').hidden=false;$('#bSend').onclick=()=>navigator.share({title:tx('有一棵树，在等你点亮','A tree is waiting for you'),url:$('#link').value}).catch(()=>{})}
 
 /* 拍照 */
 let snap=false;
@@ -1240,33 +1441,38 @@ $('#bShot').onclick=()=>{closeAll();snap=true};
 function takeShot(){snap=false;const c=document.createElement('canvas'),w=c.width=cv.width,h=c.height=cv.height,x=c.getContext('2d');x.drawImage(cv,0,0);
   const el=$('#letter'),k=w/innerWidth;x.textBaseline='middle';x.shadowColor='rgba(8,8,26,.95)';x.shadowBlur=16*k;
   if(+getComputedStyle(el).opacity>.5)for(const p of el.children){const s=getComputedStyle(p);x.font=`${s.fontWeight} ${parseFloat(s.fontSize)*k}px ${s.fontFamily}`;x.fillStyle=s.color;for(const i of p.children){if(+getComputedStyle(i).opacity<.5)continue;const r=i.getBoundingClientRect();x.fillText(i.textContent,r.left*k,(r.top+r.height/2)*k)}}
-  const u=c.toDataURL('image/jpeg',.93);$('#pic').src=u;$('#save').href=u;$('#save').hidden=!live&&location.protocol!=='file:';open($('#shot'));Sound.chime(7)}
+  const u=c.toDataURL('image/jpeg',.93);$('#pic').src=u;$('#save').href=u;$('#save').download=tx('圣诞树.jpg','christmas-tree.jpg');$('#save').hidden=!live&&location.protocol!=='file:';open($('#shot'));Sound.chime(7)}
 
 /* 键盘 */
 addEventListener('keydown',e=>{if(e.key==='Escape')return closeAll();if(/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)||S.T<8)return;
-  if(e.key===' '){e.preventDefault();volley(4)}else if(e.key==='h')nextShape();else if(e.key==='m')$('#bMusic').click();else if(e.key==='ArrowLeft')cam.taz-=.25;else if(e.key==='ArrowRight')cam.taz+=.25;else return;wake()});
+  if(e.key===' '){e.preventDefault();volley(4)}else if(e.key==='h')nextShape();else if(e.key==='c')$('#bTone').click();else if(e.key==='m')$('#bMusic').click();else if(e.key==='ArrowLeft')cam.taz-=.25;else if(e.key==='ArrowRight')cam.taz+=.25;else return;wake()});
 document.addEventListener('visibilitychange',()=>{skip=2;if(Sound.ctx)document.hidden?Sound.ctx.suspend():Sound.ctx.resume()});
 addEventListener('resize',()=>{if(ready){resize();fit()}});
 addEventListener('hashchange',()=>location.reload());   /* 在同一个标签页里粘贴贺卡链接，也要换成那张贺卡 */
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf)});cv.addEventListener('webglcontextrestored',()=>location.reload());
 
 /* ═════════ 点亮 ═════════ */
-function begin(){if(S.T>=0)return;S.T=0;S.from=2;S.to=0;S.p=0;S.dur=3.3;$('#gate').classList.add('gone');Sound.start();Sound.whoosh();Sound.climb();label();wake()}
+let ready=false,early=false;
+function begin(){
+  if(S.T>=0)return;Sound.start();
+  if(!ready){early=true;const b=$('#light');b.textContent=tx('马上就亮','Almost…');b.classList.add('wait');return}   /* 树还没长好就点了，先记着，一好就亮 */
+  S.T=0;S.from=2;S.to=0;S.p=0;S.dur=3.3;$('#gate').classList.add('gone');Sound.go();Sound.whoosh();Sound.climb();label();wake();
+}
 $('#light').onclick=begin;
 
-let ready=false;
 (async()=>{
   readCard();
-  const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Long+Cang&family=Noto+Serif+SC:wght@400;500&display=swap';document.head.append(f);
-  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-  await linkAll();build();fit();cam.d=cam.td=cam.home*1.34;cam.y=cam.ty;resize();aim();ready=true;
-  last=performance.now();raf=requestAnimationFrame(frame);cv.classList.add('on');
-  const b=$('#light');b.disabled=false;b.textContent='点亮';
+  const f=document.createElement('link');f.rel='stylesheet';f.media='print';f.href='https://fonts.googleapis.com/css2?family=Great+Vibes&family=Long+Cang&family=Noto+Serif+SC:wght@400;500&family=Source+Serif+4:wght@400;500&display=swap';
+  f.onload=()=>{f.media='all';setTimeout(()=>{for(const [n,s] of[['Great Vibes',card.to+card.from],['Long Cang',card.to+card.from],[latin(card.text)?'Source Serif 4':'Noto Serif SC',card.text]])document.fonts.load('20px "'+n+'"',s||' ').catch(()=>{})},60)};document.head.append(f);   /* 先当成“打印才用”的样式去取，网络再慢也不会挡住画面；取到了再启用，并把信上的字先备好 */
+  await new Promise(r=>{requestAnimationFrame(()=>setTimeout(r,0));setTimeout(r,400)});
+  openGL();await breath();await compileAll();await build();await linkAll();backdrop();fit();cam.d=cam.td=cam.home*1.34;cam.y=cam.ty;resize();aim();ready=true;
+  last=performance.now();raf=requestAnimationFrame(frame);cv.classList.add('on');setTimeout(()=>document.body.classList.add('lit'),1800);
   /* 调试用：控制台里 tree.seek(12) 可以直接跳到点亮后的第 12 秒 */
-  window.tree={S,cam,begin,seek(t){begin();while(S.T<t)step(1/60);render()},morph:morphTo,write:writeSky,volley,launch,view,
+  window.tree={names:progs.map(p=>p.name),S,cam,begin,seek(t){begin();while(S.T<t)step(1/60);render()},morph:morphTo,write:writeSky,tone:setTone,volley,launch,sleigh,unwrap,view,Sound,EQ,
     still(){cancelAnimationFrame(raf);return this},play(){last=performance.now();raf=requestAnimationFrame(frame)},draw(n=1){for(let i=0;i<n;i++)step(1/60);render()}};
-  if(location.hash==='#lit')tree.seek(14);
-})().catch(e=>{console.error(e);$('#ask').textContent='树没有长出来';$('#light').hidden=true;$('#gate p').textContent='刷新一下再试试，或者换一个浏览器打开。'});
+  if(location.hash==='#lit')tree.seek(14);else if(early)begin();
+  await heart();await flake();tree.flake=true;
+})().catch(e=>{if(!gl)return;console.error(e);$('#ask').textContent=tx('树没有长出来','The tree didn’t grow');$('#light').hidden=true;$('#gate p').textContent=tx('刷新一下再试试，或者换一个浏览器打开。','Reload the page, or try another browser.')});
 }
 </script>
 </body>
