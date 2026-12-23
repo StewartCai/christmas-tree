@@ -26,10 +26,12 @@
 :lang(en),.en{--serif:"Source Serif 4",Georgia,"Noto Serif","Noto Serif SC",serif}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:#0a0b1c linear-gradient(#060919,#121230 50%,#3d2342 66%,#0c0d22 70%,#070817);color:var(--ink);
-  font:16px/1.6 var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+  font:16px/1.6 var(--sans);overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
-button{background:none;border:0;cursor:pointer}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation}   /* 手机上连着点放烟花，不会把页面放大 */
+#gate,#dock,#hint{-webkit-user-select:none;user-select:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
 [hidden]{display:none!important}
 
@@ -85,6 +87,7 @@ body.lit::before,body.lit::after{display:none}
 #dock:hover,#dock:focus-within{opacity:1}
 #dock button{width:64px;min-height:58px;padding:7px 0 5px;border-radius:16px;display:grid;justify-items:center;gap:3px;font-size:13px;line-height:1.3;color:var(--soft);
   text-shadow:0 1px 8px #0a0b1c;transition:color .2s,background .2s}
+#dock span{transform:scale(var(--k,1))}
 #dock svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 6px #0a0b1c)}
 #dock button:hover{color:var(--gold);background:rgba(255,225,200,.10)}
 #dock button[aria-pressed=false]{opacity:.55}
@@ -221,12 +224,13 @@ const len=a=>hypot(a[0],a[1],a[2]),norm=a=>mul(a,1/(len(a)||1));
 /* 系统里关了动画效果的人（不少 Windows 电脑为了省资源会关）：镜头动得更小更慢，灯闪得更轻，内容一样不少 */
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const phone=matchMedia('(pointer:coarse)').matches&&min(screen.width,screen.height)<900;
+const INAPP=/MicroMessenger|QQ\/|Weibo|DingTalk|AlipayClient|aweme|xhsdiscover/i.test(navigator.userAgent);   /* 微信这类应用自带的浏览器，不能下载文件，只能长按保存 */
 const Q=phone?{needles:56000,snow:1500,dust:3600,refl:.4,sphere:[18,12],rays:120,pixels:1.7e6}
              :{needles:135000,snow:3600,dust:7000,refl:.5,sphere:[30,20],rays:210,pixels:3.8e6};
 
 /* ═════════ 贺卡和语言 ═════════ */
 const dec=s=>{try{const [to,text,from,tone]=new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))).split('\u0001');return{to:(to||'').slice(0,16),text:(text||'').slice(0,120),from:(from||'').slice(0,16),tone:clamp(+tone|0,0,2)}}catch{return null}};
-const GOT=(m=>m&&dec(m[1]))(location.hash.match(/^#c=([\w-]+)/));   /* 打开的是一张贺卡吗 */
+const GOT=(m=>m&&dec(m[1]))(location.href.match(/[#?&]c=([\w-]+)/));   /* 打开的是一张贺卡吗。#c= 里的字不会发给服务器；?c= 也认 */
 /* 常用语言里没有中文，贺卡也不是用中文写的，才显示英文 */
 const EN=!(navigator.languages||['zh']).some(l=>/^zh/i.test(l))&&!/[\u3400-\u9fff]/.test(GOT?GOT.to+GOT.text+GOT.from:''),tx=(z,e)=>EN?e:z;
 const DEFAULT={to:tx('圣诞快乐','Merry Christmas'),text:tx('愿今晚的灯火里，\n有一盏是为你亮的。','Of all the lights out tonight,\none is lit for you.')};
@@ -236,10 +240,14 @@ if(EN){document.documentElement.lang='en';document.title='A Christmas tree, lit 
 const cv=$('#gl');let gl,FMT,SAMPLES,parallel;
 function openGL(){
   gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
-  if(!gl){$('#gate').remove();const p=document.createElement('p');p.id='sorry';p.textContent=tx('这台设备的浏览器画不出这棵树。换 Chrome、Edge 或新版 Safari 打开，它就在那里。','This browser can’t draw the tree. Open the page in Chrome, Edge or a recent Safari and it will be there.');document.body.append(p);throw new Error('no webgl2')}
-  const hdr=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
-  FMT=hdr?[gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT]:[gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE];
-  SAMPLES=min(4,(gl.getInternalformatParameter(gl.RENDERBUFFER,FMT[0],gl.SAMPLES)||[0])[0]||0);
+  if(!gl){$('#gate').remove();const p=document.createElement('p');p.id='sorry';p.textContent=INAPP?tx('这里画不出这棵树。点右上角的“…”，选“在浏览器打开”，它就在那里。','This app can’t draw the tree. Open the page in your browser and it will be there.')
+    :tx('这台设备的浏览器画不出这棵树。换 Chrome、Edge 或新版 Safari 打开，它就在那里。','This browser can’t draw the tree. Open the page in Chrome, Edge or a recent Safari and it will be there.');document.body.append(p);throw new Error('no webgl2')}
+  const hdr=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'),low=[gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE];
+  /* 有的手机说支持，画出来却是黑的。先用 4×4 的小画布试一下，不行就退一档 */
+  find:for(FMT of hdr?[[gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT],low]:[low]){
+    const most=min(4,(gl.getInternalformatParameter(gl.RENDERBUFFER,FMT[0],gl.SAMPLES)||[0])[0]||0);
+    for(SAMPLES of most>1?[most,0]:[0]){const t=target(4,4,true,SAMPLES),ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);drop(t);if(ok)break find}
+  }
   parallel=gl.getExtension('KHR_parallel_shader_compile');
 }
 /* 让出一小会儿，页面在准备的时候也不会卡住 */
@@ -1063,7 +1071,9 @@ function volley(n=5){for(let i=0;i<n;i++)later(i*.42+R(.18),()=>{const w=min(1,v
 
 /* 队形变换 */
 function morphTo(k){if(S.p<1){S.want=k;return false}if(S.to===k)return false;S.from=S.to;S.to=k;S.p=0;S.dur=k===0?3:2.7;Sound.whoosh();if(k===1)later(1.9,()=>{const c=[0,5.2,0];for(let i=0;i<170;i++)spark(add(c,mul(ball3(),2.2)),mul(ball3(),R(1,4)),R(1.2,2.6),mul(any([[1,.2,.3],[1,.5,.4],[1,.75,.5]]),3),.05,.4,1.6);S.flash.push([S.t,[1,.24,.28],.55])});if(k===3)later(1.9,()=>{for(let i=0;i<200;i++){const a=R(TAU),r=R(.5,4.2);spark([sin(cam.az+PI/2)*cos(a)*r,5.25+sin(a)*r,cos(cam.az+PI/2)*cos(a)*r],mul(ball3(),R(.2,1.6)),R(1.2,3),mul(any([[.55,.78,1.1],[.85,.94,1.1],[.40,.60,1.2]]),2.6),R(.02,.05),.5,1.4,.1)}S.flash.push([S.t,[.36,.56,1],.5])});label();return true}
-const label=()=>{$('#bMorph span').textContent=[tx('变成心','Heart'),tx('变星河','Galaxy'),tx('变雪花','Flake'),tx('变回树','Tree')][S.to]};
+const label=()=>{$('#bMorph span').textContent=[tx('变成心','Heart'),tx('变星河','Galaxy'),tx('变雪花','Flake'),tx('变回树','Tree')][S.to];snug()};
+/* 有人把手机或微信的字调大了，按钮上的字放不下，就整排一起缩到刚好 */
+const snug=()=>$('#dock').style.setProperty('--k',min(1,...[...document.querySelectorAll('#dock span')].map(s=>(s.parentNode.clientWidth-3)/(s.offsetWidth||1))));
 const nextShape=()=>morphTo((S.to+1)%4);
 
 /* ═════════ 圣诞老人偶尔从树后面飞过去 ═════════ */
@@ -1109,7 +1119,7 @@ function project(p){const m=view.vp,w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];retur
 function fit(){
   const H=innerHeight,a=innerWidth/H,v=2*tan(FOV/2);let h=max(14/v,(a<.9?8.3:9)/(v*a));cam.ty=4;
   if(a<=1.25){const el=$('#letter'),had=el.firstChild;if(!had)letter(true);h=max(h,H*10.3/(v*max(H*.25,H*.752-18-el.getBoundingClientRect().bottom)));if(!had)letter(false);cam.ty=.252*v*h}
-  cam.td*=h/cam.home;cam.home=h;
+  cam.td*=h/cam.home;cam.home=h;snug();
 }
 
 /* ═════════ 画面缓冲 ═════════ */
@@ -1218,8 +1228,8 @@ function step(dt){
   S.starUp=(S.starUp||0)*exp(-dt*1.6);S.gal+=((S.T<0?.86:1)-S.gal)*dt;
   const wd=S.word&&S.t>S.word.t0-.3&&S.t<S.word.t0+S.word.stay+1.4?1:0;S.dim+=(wd-S.dim)*min(1,dt*2.6);if(wd!==S.wd){S.wd=wd;$('#letter').style.opacity=wd?0:1}
   if(S.word&&S.t>S.word.t0+S.word.stay+3.6){gl.deleteBuffer(S.word.m.buf[0]);gl.deleteVertexArray(S.word.m.vao);S.word=null}
-  /* 按住不放 */
-  const d=drag;if(d&&!d.moved&&ptrs.size===1&&T>8){const k=clamp((performance.now()-d.t-180)/620);S.hold=k;ringAt(d.x,d.y,k);if(k>=1&&!d.done){d.done=did.hold=1;ringAt(0,0,0);morphTo(S.to===0?1:0)}}else{S.hold*=exp(-dt*4);if(!d)ringAt(0,0,0)}
+  /* 按住不放。按画面走过的时间算，手机卡一下，短按也不会变成长按 */
+  const d=drag;if(d&&!d.moved&&ptrs.size===1&&T>8){d.t+=dt;const k=clamp((d.t-.18)/.62);S.hold=k;ringAt(d.x,d.y,k);if(k>=1&&!d.done){d.done=did.hold=1;ringAt(0,0,0);morphTo(S.to===0?1:0)}}else{S.hold*=exp(-dt*4);if(!d)ringAt(0,0,0)}
   /* 镜头 */
   if(T>=0&&T<9&&!cam.touched){const u=smooth(0,8.6,T);cam.taz=lerp(calm?-.35:-.95,.10,u);cam.tel=lerp(.0,-.055,smooth(3,8,T))+.07*sin(clamp(T/8.6)*PI);cam.td=cam.home*lerp(calm?1.12:1.34,1,smooth(1.5,8,T))}
   else if(!drag){cam.taz+=cam.va*dt;cam.va*=exp(-dt*2.2);if(S.t-(cam.rest||0)>2.5)cam.taz+=dt*(T<0?.045:.055)*(calm?.45:1)*(S.word?0:1)}
@@ -1301,7 +1311,7 @@ const ringEl=$('#ring');function ringAt(x,y,k){ringEl.style.opacity=k>0&&k<1?1:0
 const at=(x,y,z=0)=>{const d=ray(x,y),n=view.f,t=(cam.d-z)/dot(d,n);return add(view.e,mul(d,t))};
 function wake(){cam.rest=S.t;$('#dock').classList.remove('idle');clearTimeout(wake.t);wake.t=setTimeout(()=>$('#dock').classList.add('idle'),6000)}
 cv.addEventListener('pointerdown',e=>{if(!ready)return;try{cv.setPointerCapture(e.pointerId)}catch{}ptrs.set(e.pointerId,[e.clientX,e.clientY]);closeAll();wake();
-  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now(),moved:false};else if(drag)drag.moved=true;cv.classList.add('drag');cam.va=0});
+  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:0,s:e.timeStamp,moved:false};else if(drag)drag.moved=true;cv.classList.add('drag');cam.va=0});
 cv.addEventListener('pointermove',e=>{if(!ready)return;
   const nx=e.clientX/innerWidth*2-1,ny=1-e.clientY/innerHeight*2;S.ptr[0]=nx;S.ptr[1]=ny;S.ptr[2]=1;
   if(S.T>6&&(!S.pl||hypot(S.pl[0]-e.clientX,S.pl[1]-e.clientY)>9)){S.pl=[e.clientX,e.clientY];if(e.pointerType==='mouse')cv.classList.toggle('hot',!drag&&S.T>7&&!!under(e.clientX,e.clientY));const p=at(e.clientX,e.clientY,5);for(let i=0;i<3;i++)spark(add(p,mul(ball3(),.05)),mul(ball3(),.28),R(.5,1.5),mul(any(GOLDEN),1.7),R(.012,.034),.55,1)}
@@ -1311,11 +1321,11 @@ cv.addEventListener('pointermove',e=>{if(!ready)return;
   if(drag.moved){did.turn=1;const dx=e.clientX-drag.lx,dy=e.clientY-drag.ly,k=3.6/min(innerWidth,innerHeight);cam.touched=1;cam.taz-=dx*k;cam.va=lerp(cam.va,-dx*k*60,.3);cam.tel=clamp(cam.tel+dy*k*.8,-.21,1.32);wake()}
   drag.lx=e.clientX;drag.ly=e.clientY});
 const zoom=k=>{cam.touched=1;cam.td=clamp(cam.td*k,cam.home*.42,cam.home*1.7);cam.rest=S.t};
-function up(e){if(!ptrs.delete(e.pointerId))return;pinch=0;if(ptrs.size){const [p]=ptrs.values();if(drag){drag.lx=p[0];drag.ly=p[1]}return}cv.classList.remove('drag');const d=drag;drag=null;if(d&&!d.moved&&!d.done&&performance.now()-d.t<420&&e.type==='pointerup')tap(e.clientX,e.clientY)}
+function up(e){if(!ptrs.delete(e.pointerId))return;pinch=0;if(ptrs.size){const [p]=ptrs.values();if(drag){drag.lx=p[0];drag.ly=p[1]}return}cv.classList.remove('drag');const d=drag;drag=null;if(d&&!d.moved&&!d.done&&e.timeStamp-d.s<420&&e.type==='pointerup')tap(e.clientX,e.clientY)}   /* 用事件自带的时间，手机卡一下也不会把短按当成长按 */
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(exp(clamp(e.deltaY,-120,120)*.0011));wake()},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});   /* 画布自己处理触摸：不然刚滑完就点按钮，会被浏览器吞掉 */
+cv.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});   /* 画布自己处理触摸：不然刚滑完就点按钮，会被浏览器吞掉 */
 
 /* 手指或鼠标底下是什么：谁离得最近就算谁 */
 function under(x,y){
@@ -1429,8 +1439,9 @@ const live=/^https?:$/.test(location.protocol)&&self===top;
 $('#card').onsubmit=async e=>{e.preventDefault();const o={to:$('#cTo').value.trim(),text:$('#cText').value.trim()||$('#cText').placeholder,from:$('#cFrom').value.trim(),tone:S.tone};
   wear(o);try{localStorage.setItem('tree.from',o.from)}catch{}document.activeElement.blur();
   if(!live){closeAll();letter(true);fit();toast(tx('贺卡已换上。放到自己的网址后，这里会给出专属链接','Your card is on the tree. Once this page is online, you get a link to send'));return}
-  const url=location.href.split('#')[0]+'#c='+enc(o);$('#link').value=url;$('#linkBox').hidden=false;letter(true);fit();
-  try{await navigator.clipboard.writeText(url);toast(tx('链接已复制，发给 TA 吧','Link copied. Go and send it'))}catch{$('#link').select();toast(tx('长按下面的链接复制','Press and hold the link below to copy it'))}};
+  const url=location.origin+location.pathname+'#c='+enc(o);$('#link').value=url;$('#linkBox').hidden=false;letter(true);fit();
+  let ok=true;try{await navigator.clipboard.writeText(url)}catch{const l=$('#link');l.focus({preventScroll:true});l.setSelectionRange(0,url.length);try{ok=document.execCommand('copy')}catch{ok=false}}
+  toast(ok?tx('链接已复制，发给 TA 吧','Link copied. Go and send it'):tx('长按下面的链接复制','Press and hold the link below to copy it'))};
 if(!live)$('#cNote').textContent=tx('现在是预览。放到自己的网址后，这里会生成可以发给别人的专属链接。','This is a preview. Once the page is online, you get a link here that you can send.');
 $('#link').onfocus=e=>e.target.select();
 if(phone&&navigator.share){$('#bSend').hidden=false;$('#bSend').onclick=()=>navigator.share({title:tx('有一棵树，在等你点亮','A tree is waiting for you'),url:$('#link').value}).catch(()=>{})}
@@ -1441,12 +1452,15 @@ $('#bShot').onclick=()=>{closeAll();snap=true};
 function takeShot(){snap=false;const c=document.createElement('canvas'),w=c.width=cv.width,h=c.height=cv.height,x=c.getContext('2d');x.drawImage(cv,0,0);
   const el=$('#letter'),k=w/innerWidth;x.textBaseline='middle';x.shadowColor='rgba(8,8,26,.95)';x.shadowBlur=16*k;
   if(+getComputedStyle(el).opacity>.5)for(const p of el.children){const s=getComputedStyle(p);x.font=`${s.fontWeight} ${parseFloat(s.fontSize)*k}px ${s.fontFamily}`;x.fillStyle=s.color;for(const i of p.children){if(+getComputedStyle(i).opacity<.5)continue;const r=i.getBoundingClientRect();x.fillText(i.textContent,r.left*k,(r.top+r.height/2)*k)}}
-  const u=c.toDataURL('image/jpeg',.93);$('#pic').src=u;$('#save').href=u;$('#save').download=tx('圣诞树.jpg','christmas-tree.jpg');$('#save').hidden=!live&&location.protocol!=='file:';open($('#shot'));Sound.chime(7)}
+  const u=c.toDataURL('image/jpeg',.93);$('#pic').src=u;$('#save').href=u;$('#save').download=tx('圣诞树.jpg','christmas-tree.jpg');$('#save').hidden=INAPP||!live&&location.protocol!=='file:';open($('#shot'));Sound.chime(7)}
 
 /* 键盘 */
 addEventListener('keydown',e=>{if(e.key==='Escape')return closeAll();if(/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)||S.T<8)return;
   if(e.key===' '){e.preventDefault();volley(4)}else if(e.key==='h')nextShape();else if(e.key==='c')$('#bTone').click();else if(e.key==='m')$('#bMusic').click();else if(e.key==='ArrowLeft')cam.taz-=.25;else if(e.key==='ArrowRight')cam.taz+=.25;else return;wake()});
-document.addEventListener('visibilitychange',()=>{skip=2;if(Sound.ctx)document.hidden?Sound.ctx.suspend():Sound.ctx.resume()});
+document.addEventListener('visibilitychange',()=>{skip=2;if(Sound.ctx)document.hidden?Sound.ctx.suspend():Sound.ctx.resume();
+  if(!document.hidden)setTimeout(()=>{if(gl&&gl.isContextLost())location.reload()},1500)});   /* 手机切走太久，画面会被系统收回；回来还没恢复，就重新打开 */
+addEventListener('pointerup',()=>{const c=Sound.ctx;if(c&&c.state!=='running')c.resume().catch(()=>{})},true);   /* 声音被来电之类的打断过，点一下就接着响 */
+if(phone)addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))scrollTo(0,0)},80));   /* 键盘收起后，有的手机会把页面留在半空 */
 addEventListener('resize',()=>{if(ready){resize();fit()}});
 addEventListener('hashchange',()=>location.reload());   /* 在同一个标签页里粘贴贺卡链接，也要换成那张贺卡 */
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf)});cv.addEventListener('webglcontextrestored',()=>location.reload());
@@ -1462,7 +1476,7 @@ $('#light').onclick=begin;
 
 (async()=>{
   readCard();
-  const f=document.createElement('link');f.rel='stylesheet';f.media='print';f.href='https://fonts.googleapis.com/css2?family=Great+Vibes&family=Long+Cang&family=Noto+Serif+SC:wght@400;500&family=Source+Serif+4:wght@400;500&display=swap';
+  const f=document.createElement('link');f.rel='stylesheet';f.media='print';f.referrerPolicy='no-referrer';f.href='https://fonts.googleapis.com/css2?family=Great+Vibes&family=Long+Cang&family=Noto+Serif+SC:wght@400;500&family=Source+Serif+4:wght@400;500&display=swap';
   f.onload=()=>{f.media='all';setTimeout(()=>{for(const [n,s] of[['Great Vibes',card.to+card.from],['Long Cang',card.to+card.from],[latin(card.text)?'Source Serif 4':'Noto Serif SC',card.text]])document.fonts.load('20px "'+n+'"',s||' ').catch(()=>{})},60)};document.head.append(f);   /* 先当成“打印才用”的样式去取，网络再慢也不会挡住画面；取到了再启用，并把信上的字先备好 */
   await new Promise(r=>{requestAnimationFrame(()=>setTimeout(r,0));setTimeout(r,400)});
   openGL();await breath();await compileAll();await build();await linkAll();backdrop();fit();cam.d=cam.td=cam.home*1.34;cam.y=cam.ty;resize();aim();ready=true;
